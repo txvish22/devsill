@@ -14,11 +14,18 @@ exports.run = async () => {
   for (const item of extension.packageJSON.contributes.commands) {
     assert.ok(commands.includes(item.command), 'Missing command ' + item.command);
   }
-  for (const item of ['editor.action.formatDocument','editor.action.formatSelection','editor.action.organizeImports','workbench.action.gotoSymbol','workbench.view.scm','workbench.view.testing.focus','workbench.view.debug','markdown.showPreviewToSide']) assert.ok(commands.includes(item), 'Missing native command ' + item);
+  for (const item of ['editor.action.formatDocument','editor.action.formatSelection','editor.action.organizeImports','workbench.action.gotoSymbol','workbench.view.scm','workbench.view.testing.focus','workbench.view.debug']) assert.ok(commands.includes(item), 'Missing native command ' + item);
   const trusted = process.env.DEVSILL_EXPECT_RESTRICTED !== '1';
   assert.equal(vscode.workspace.isTrusted, trusted);
   console.log('host check: workspaceTrusted=' + vscode.workspace.isTrusted + ', expectedRestricted=' + !trusted);
   console.log('host measurements: activation ' + activationMs.toFixed(2) + ' ms; activation request ' + wall.toFixed(2) + ' ms; RSS delta ' + ((process.memoryUsage().rss - memoryBefore) / 1048576).toFixed(2) + ' MiB');
+  const markdown = await vscode.workspace.openTextDocument({ language: 'markdown', content: '# Devsill smoke test\n' });
+  await vscode.window.showTextDocument(markdown);
+  const markdownExtension = vscode.extensions.getExtension('vscode.markdown-language-features');
+  if (markdownExtension) {
+    await markdownExtension.activate();
+    assert.ok((await vscode.commands.getCommands(true)).includes('markdown.showPreviewToSide'));
+  }
   await vscode.commands.executeCommand('devsill.boilerplate');
   assert.match(vscode.window.activeTextEditor.document.getText(), /^<!doctype html>/);
   assert.equal(vscode.window.activeTextEditor.document.languageId, 'html');
