@@ -75,10 +75,51 @@ function randomText(input: string, alphabet: string) {
   if (!Number.isInteger(n) || n < 1 || n > 512) throw new Error('Enter a length from 1 to 512.');
   return Array.from({ length: n }, () => alphabet[randomInt(alphabet.length)]).join('');
 }
+function jsonPathIndex(source: string) {
+  const root: unknown = JSON.parse(source);
+  const entries: { pointer: string; type: string }[] = [];
+  const maxEntries = 512;
+  let truncated = false;
+  function visit(value: unknown, pointer: string, depth: number) {
+    if (depth > 32 || entries.length >= maxEntries || pointer.length > 512) {
+      truncated = true;
+      return;
+    }
+    const type = Array.isArray(value) ? 'array' : value === null ? 'null' : typeof value;
+    entries.push({ pointer, type });
+    if (value === null || typeof value !== 'object') return;
+    for (const [key, item] of Object.entries(value)) {
+      if (entries.length === maxEntries) { truncated = true; break; }
+      visit(item, pointer + '/' + key.replace(/~/g, '~0').replace(/\//g, '~1'), depth + 1);
+    }
+  }
+  visit(root, '', 0);
+  return json({ entries, truncated });
+}
+
+function packageDependencyIndex(source: string) {
+  const manifest: unknown = JSON.parse(source);
+  if (manifest === null || typeof manifest !== 'object' || Array.isArray(manifest)) {
+    throw new Error('Expected a package.json object.');
+  }
+  const fields = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
+  const result = Object.fromEntries(fields.map(field => {
+    const values = (manifest as Record<string, unknown>)[field];
+    if (values === undefined) return [field, []];
+    if (values === null || typeof values !== 'object' || Array.isArray(values)) {
+      throw new Error('Expected a dependency map in ' + field + '.');
+    }
+    return [field, Object.keys(values).sort()];
+  }));
+  return json(result);
+}
+
 export const operations: Record<string, { label: string; language?: string; run(input: string): string }> = {
   json: { label: 'Format JSON', language: 'json', run: s => json(JSON.parse(s)) },
   validate: { label: 'Validate JSON', run: s => { JSON.parse(s); return 'Valid JSON'; } },
   minify: { label: 'Minify JSON', language: 'json', run: s => JSON.stringify(JSON.parse(s)) },
+  jsonPaths: { label: 'List JSON paths and value types', language: 'json', run: jsonPathIndex },
+  packageDeps: { label: 'List package.json dependencies by group', language: 'json', run: packageDependencyIndex },
   yaml: { label: 'YAML to JSON', language: 'json', run: s => json(parseYaml(s, { maxAliasCount: 0 })) },
   toYaml: { label: 'JSON to YAML', language: 'yaml', run: s => stringifyYaml(JSON.parse(s)) },
   toml: { label: 'Inspect TOML as JSON', language: 'json', run: s => json(parseToml(s)) },

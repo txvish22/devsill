@@ -193,3 +193,36 @@ mechatroner/vscode_rainbow_csv
 # Language support
 withastro/language-tools
 hashicorp/vscode-hcl
+# Code editing and productivity
+usernamehw/vscode-find-and-transform
+microsoft/vscode-hexeditor
+wix/vscode-import-cost
+mike-co/vscode-duplicate
+amodio/vscode-restore-editors
+# Language support
+astral-sh/ruff-vscode
+JohnnyMorganz/StyLua
+sumneko/vscode-lua
+gleam-lang/vscode-gleam
+mrmlnc/vscode-apache
+mattn/vscode-go-imports
+# Web development
+DavidAnson/vscode-css-languageservice
+styled-components/vscode-styled-components
+graphql/vscode-graphql
+Shopify/theme-tools
+# Testing and debugging
+ms-vscode/microsoft-vscode-test-adapter-converter
+hbenl/vscode-test-explorer
+LittleFoxTeam/vscode-python-test-adapter
+# Documentation and diagrams
+jebbs/vscode-plantuml
+jock/svg
+microsoft/vscode-makefile-tools
+# Cloud and infrastructure
+docker/vscode-extension
+tektoncd/vscode-tekton
+ms-vscode-remote/container-templates
+# Creative and miscellaneous
+IBM/vscode-log-viewer
+andrew-codes/vscode-playwright-test-helper

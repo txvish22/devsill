@@ -1,6 +1,6 @@
 export type Action = { id: string; label: string; category: string; keywords: string; trust?: boolean };
 export const actions = [
-  { id: 'workbench', label: 'Open text and data workbench', category: 'Data', keywords: 'format json minify validate csv base64 xml yaml toml regex uuid password sha hash timestamp jwt color compare diff case percent html' },
+  { id: 'workbench', label: 'Open text and data workbench', category: 'Data', keywords: 'format json paths json pointer npm package dependencies minify validate csv base64 xml yaml toml regex uuid password sha hash timestamp jwt color compare diff case percent html' },
   { id: 'compareText', label: 'Compare two text snippets', category: 'Data', keywords: 'text compare diff text replacement' },
   { id: 'edit', label: 'Transform selection or document', category: 'Code', keywords: 'sort reverse shuffle remove duplicates blank lines whitespace upper lower camel snake surround format minify count' },
   { id: 'format', label: 'Format document', category: 'Code', keywords: 'beautify indent prettier format' },
@@ -39,6 +39,7 @@ export const actions = [
   { id: 'extensions', label: 'Browse recommended extensions', category: 'Extensions', keywords: 'discover search installed integrations licenses marketplace' },
   { id: 'recommendations', label: 'Find extensions for this workspace', category: 'Extensions', keywords: 'recommendations integrations install companion languages' },
   { id: 'credits', label: 'Show upstream extension credits', category: 'Extensions', keywords: 'credits attribution licences upstream inspirations authors' },
+  { id: 'companions', label: 'Launch optional extension features', category: 'Extensions', keywords: 'companion git graph gitlens rainbow csv lint spell checker markdown toc drawio diagram peacock hex editor todo tree' },
   { id: 'installed', label: 'Find installed extensions', category: 'Extensions', keywords: 'installed status' },
   { id: 'scratch', label: 'Open private VS Code scratchpad', category: 'Utilities', keywords: 'scratchpad new untitled text notes' },
   { id: 'settings', label: 'Open Devsill settings', category: 'Utilities', keywords: 'settings preference' },

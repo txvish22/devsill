@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:f4f57d46-af20-4e12-81b4-144928d00554",
+  "serialNumber": "urn:uuid:12cfd8c7-0cef-4cdc-8c34-329121612273",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T10:39:35.183Z",
+    "timestamp": "2026-12-05T13:27:48.741Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -19,14 +19,14 @@
       }
     ],
     "component": {
-      "bom-ref": "devsill@0.2.0",
+      "bom-ref": "devsill@0.3.0",
       "type": "library",
       "name": "devsill",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "scope": "required",
       "author": "Tavish Shukla",
       "description": "Searchable offline utilities, editor tools, local workspace inspection, Git, HTTP, and more in one VS Code extension.",
-      "purl": "pkg:npm/devsill@0.2.0",
+      "purl": "pkg:npm/devsill@0.3.0",
       "properties": [],
       "externalReferences": [
         {
@@ -767,7 +767,7 @@
   ],
   "dependencies": [
     {
-      "ref": "devsill@0.2.0",
+      "ref": "devsill@0.3.0",
       "dependsOn": [
         "fast-xml-parser@5.12.1",
         "sanitize-html@2.18.2",

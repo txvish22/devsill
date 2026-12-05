@@ -17,3 +17,20 @@
 | [Rainbow CSV](https://github.com/mechatroner/vscode_rainbow_csv) | mechatroner and contributors | Optional CSV and TSV recommendation |
 
 The native features use Devsill code and the VS Code API. Browse the [GitHub catalogue](https://github.com/txvish22/devsill/blob/main/docs/research-catalogue.json) for the upstream repository and declared license of each researched project. The catalogue opens extension listings for optional installs.
+
+## Optional command integrations
+
+Devsill launches these features through the command declarations of the installed upstream extension. The projects maintain their own code, licenses, settings and prerequisites.
+
+| Upstream project | Credit | Command launched from Devsill |
+| --- | --- | --- |
+| [Git Graph](https://github.com/mhutchie/vscode-git-graph) | mhutchie and contributors | View the commit graph |
+| [GitLens](https://github.com/gitkraken/vscode-gitlens) | Eric Amodio, GitKraken and contributors | Toggle line blame |
+| [Rainbow CSV](https://github.com/mechatroner/vscode_rainbow_csv) | mechatroner and contributors | Lint the active CSV |
+| [Code Spell Checker](https://github.com/streetsidesoftware/vscode-spell-checker) | Street Side Software and contributors | Open the spelling issues panel |
+| [Markdown All in One](https://github.com/yzhang-gh/vscode-markdown) | Yu Zhang and contributors | Insert a Markdown table of contents |
+| [Peacock](https://github.com/johnpapa/vscode-peacock) | John Papa and contributors | Choose a custom workspace color |
+| [Draw.io Integration](https://github.com/hediet/vscode-drawio) | Henning Dieterichs and contributors | Create a Draw.io diagram |
+| [Hex Editor](https://github.com/microsoft/vscode-hexeditor) | Microsoft and contributors | Open a binary file in a hex editor |
+| [Edit csv](https://github.com/janisdd/vscode-edit-csv) | janisdd and contributors | Open the active CSV in a spreadsheet editor |
+| [Todo Tree](https://github.com/Gruntfuggly/todo-tree) | Gruntfuggly and contributors | Refresh the task tree |

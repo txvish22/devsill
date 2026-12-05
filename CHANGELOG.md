@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Added a launcher for ten optional Git, CSV, Markdown, spelling, color, diagram, hex editing and task-tree commands from installed extensions.
+- Added two offline workbench operations for listing JSON paths and package.json dependencies.
+- Expanded the GitHub catalogue and added usage credits for each companion action.
+
 ## 0.2.0
 
 - Expanded the GitHub extension catalogue and added a separate workspace recommendations picker.

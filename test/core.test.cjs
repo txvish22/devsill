@@ -6,15 +6,15 @@ const { tmpdir } = require('node:os');
 const { test, before, after } = require('node:test');
 const { build } = require('esbuild');
 
-let temp, data, text, editor, tools, web;
+let temp, data, text, editor, tools, web, companions;
 before(async () => {
   temp = await mkdtemp(join(tmpdir(), 'devsill-unit-'));
   await build({
-    entryPoints: ['src/modules/data.ts','src/modules/text.ts','src/modules/editor.ts','src/modules/tools.ts','src/modules/web.ts'],
+    entryPoints: ['src/modules/data.ts','src/modules/text.ts','src/modules/editor.ts','src/modules/tools.ts','src/modules/web.ts','src/modules/companions.ts'],
     bundle: true, target: 'node22', platform: 'node', format: 'cjs', outdir: temp,
     plugins: [{ name: 'vscode-mock', setup(build) {
       build.onResolve({ filter: /^vscode$/ }, () => ({ path: 'vscode', namespace: 'test' }));
-      build.onLoad({ filter: /.*/, namespace: 'test' }, () => ({ contents: 'module.exports = {}' }));
+      build.onLoad({ filter: /.*/, namespace: 'test' }, () => ({ contents: 'for (const key of ["workspace", "window", "commands", "extensions"]) Object.defineProperty(exports, key, { enumerable: true, get() { return globalThis.devsillMockVSCode?.[key]; } });' }));
     }}],
   });
   data = require(join(temp, 'data.js'));
@@ -22,6 +22,7 @@ before(async () => {
   editor = require(join(temp, 'editor.js'));
   tools = require(join(temp, 'tools.js'));
   web = require(join(temp, 'web.js'));
+  companions = require(join(temp, 'companions.js'));
 });
 after(async () => { if (temp) await rm(temp, { recursive: true, force: true }); });
 
@@ -31,6 +32,47 @@ test('JSON format, minify and error handling', () => {
   assert.throws(() => data.runOperation('validate', '{'));
   assert.throws(() => data.runOperation('__proto__', ''));
   assert.throws(() => data.runOperation('json', ' '.repeat(data.limit + 1)));
+});
+test('JSON pointers escape path separators and bound large results', () => {
+  const output = JSON.parse(data.runOperation('jsonPaths', '{"a/b":{"~name":[null]}}'));
+  assert.deepEqual(output.entries, [
+    { pointer: '', type: 'object' },
+    { pointer: '/a~1b', type: 'object' },
+    { pointer: '/a~1b/~0name', type: 'array' },
+    { pointer: '/a~1b/~0name/0', type: 'null' },
+  ]);
+  const large = JSON.parse(data.runOperation('jsonPaths', JSON.stringify(Array(600).fill(0))));
+  assert.equal(large.entries.length, 512);
+  assert.equal(large.truncated, true);
+});
+test('package reports group names without emitting dependency URLs', () => {
+  const output = data.runOperation('packageDeps', '{"dependencies":{"b":"https://credential.example","a":"1.2.3"},"devDependencies":{"dev":"latest"}}');
+  assert.deepEqual(JSON.parse(output), { dependencies: ['a', 'b'], devDependencies: ['dev'], peerDependencies: [], optionalDependencies: [] });
+  assert.doesNotMatch(output, /credential|https/);
+  assert.throws(() => data.runOperation('packageDeps', '{"dependencies":[]}'));
+});
+test('companion launcher requires an installed declared action and Workspace Trust', async () => {
+  let installed, trusted = true, executed = [];
+  globalThis.devsillMockVSCode = {
+    workspace: { get isTrusted() { return trusted; } },
+    extensions: { getExtension: () => installed },
+    window: { showQuickPick: async picks => picks[0], showInformationMessage: async () => 'Open in Extensions' },
+    commands: { executeCommand: async (...args) => { executed.push(args); } },
+  };
+  try {
+    await companions.launchCompanion();
+    assert.deepEqual(executed, [['workbench.extensions.search', '@id:mhutchie.git-graph']]);
+    installed = { packageJSON: { contributes: { commands: [{ command: 'git-graph.view' }] } } };
+    executed = [];
+    trusted = false;
+    await assert.rejects(() => companions.launchCompanion(), /trusted workspace/i);
+    assert.deepEqual(executed, []);
+    trusted = true;
+    await companions.launchCompanion();
+    assert.deepEqual(executed, [['git-graph.view']]);
+  } finally {
+    delete globalThis.devsillMockVSCode;
+  }
 });
 test('CSV supports escaped quotes, CRLF, embedded lines and safe keys', () => {
   const source = '__proto__,message\r\nx,"line one\n""line two"""\r\n';

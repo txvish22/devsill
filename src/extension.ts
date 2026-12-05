@@ -56,6 +56,7 @@ export function activate(context: vscode.ExtensionContext) {
     extensions: async () => (await import('./modules/discovery.js')).discover(context),
     recommendations: async () => (await import('./modules/discovery.js')).discover(context, true),
     credits: async () => (await import('./modules/discovery.js')).credits(context),
+    companions: async () => (await import('./modules/companions.js')).launchCompanion(),
     installed: async () => (await import('./modules/discovery.js')).installed(),
     scratch: () => untitled(''),
     settings: native('workbench.action.openSettings', '@ext:txvish.devsill'),

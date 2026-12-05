@@ -1,9 +1,9 @@
 # Feature matrix
 
-| Area | Implemented in 0.2.0 | Remaining |
+| Area | Implemented in 0.3.0 | Remaining |
 | --- | --- | --- |
 | Foundation | Activity Bar sidebar, category and keyword search, favorites, recents, centralized routes, on-demand module loading, local timing logs and bounded workers | Per-tool activation policies, full performance telemetry substitute, broader configuration |
-| Offline workbench | JSON format, minify, validation; YAML and TOML; XML; CSV conversions; URL/Base64/HTML; UUID/password; SHA-256/512; Unicode/hex/binary/base conversion; timestamp; JWT decode; regex match and replace preview; text stats, text compare, line endings, lorem, CSS colors and gradient and Markdown tables | Interactive JSON tree, SQL formatting, richer replace preview and unit conversion |
+| Offline workbench | JSON format, minify, validation and pointer index; package.json dependency list; YAML and TOML; XML; CSV conversions; URL/Base64/HTML; UUID/password; SHA-256/512; Unicode/hex/binary/base conversion; timestamp; JWT decode; regex match and replace preview; text stats, text compare, line endings, lorem, CSS colors and gradient and Markdown tables | Interactive JSON tree, SQL formatting, richer replace preview and unit conversion |
 | Editor | Native formatting, symbol navigation and organize imports; selected/document transforms, file and workspace comment jump, a diagnostic picker, and bookmarks | Inline diagnostics, snippet manager, advanced refactors, complexity analysis, code screenshots |
 | Run | Runtime lookup on PATH, confirmed current-file and npm script execution, bounded output and stop | C/C++ build profiles, selected-code execution, saved profiles, test-runner adapters, robust process-group parity |
 | Git | Status, history, branches, stashes, tags, contributors and read-only diffs; native Source Control shortcut | Integrated commit graph, branch/snapshot actions, multi-repo selection inside a workspace folder, GitHub data |
@@ -16,7 +16,7 @@
 | Documentation | README starter, Markdown ATX heading TOC, Markdown preview, table generation | Diagrams, link checks, API docs, changelog generation and PDF |
 | DevOps | Discover selected CI, Docker and Terraform files | Cloud connectors, workflow status and dedicated validators |
 | AI | Offline prompt variable expansion, optional local masking | Model providers, token estimation, context packaging and template storage |
-| Discovery | Offline catalogue, project signals, hide/restore recommendations, installed-extension lookup, direct links, in-editor listing and upstream credit lookup | Live registries, overlap analysis and more first-class extension integrations |
+| Discovery | Offline catalogue, project signals, hide/restore recommendations, installed-extension lookup, direct links, in-editor listing, ten optional command integrations and upstream credit lookup | Live registries, overlap analysis and more first-class extension integrations |
 | Creative | Untitled scratchpad and limited focus via native editor behavior | Theme customization, timers, icon preview and session stats |
 | Release | Repository, local installation package and deployment/publishing workflows | Marketplace approval and per-repository trusted publishing configuration, cross-platform interactive validation, portfolio changes |
 
