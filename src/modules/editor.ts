@@ -20,14 +20,20 @@ export async function edit() {
   const transformed = transformations[choice as keyof typeof transformations](original);
   if (original !== transformed && !await editor.edit(builder => builder.replace(range, transformed))) throw new Error('Could not edit this document.');
 }
+export function commentTask(line: string) {
+  const match = line.slice(0, 4000).match(/(?:^|\s)(?:\/\/|#|\/\*|\*|<!--|--)\s*(TODO|FIXME|HACK)\b\s*:?\s*(.*)/i);
+  if (!match) return;
+  const message = match[2].replace(/\s*(?:\*\/|-->)\s*$/, '').trim().slice(0, 140);
+  return match[1].toUpperCase() + (message ? ' · ' + message : '');
+}
 export async function todos() {
   const editor = active();
   const doc = editor.document;
   const matches = [];
   for (let i = 0; i < Math.min(doc.lineCount, 20000) && matches.length < 500; i++) {
     const line = doc.lineAt(i).text;
-    const match = line.slice(0, 4000).match(/(?:^|\s)(?:\/\/|#|\/\*|\*|<!--|--)\s*(TODO|FIXME|HACK)\b\s*:?\s*(.*)/i);
-    if (match) matches.push({ label: match[1].toUpperCase() + (match[2].trim() ? ' · ' + match[2].trim().slice(0, 140) : ''), description: 'Line ' + (i + 1), line: i });
+    const task = commentTask(line);
+    if (task) matches.push({ label: task, description: 'Line ' + (i + 1), line: i });
   }
   if (!matches.length) { void vscode.window.showInformationMessage('No TODO, FIXME or HACK comments found in the first 20,000 lines.'); return; }
   const chosen = await vscode.window.showQuickPick(matches, { placeHolder: 'Jump to a comment (up to 500 matches)' });
@@ -110,4 +116,41 @@ export async function ignore() {
   };
   const pick = await vscode.window.showQuickPick(Object.keys(profiles), { canPickMany: true, placeHolder: 'Select .gitignore profiles' });
   if (pick) await untitled([...new Set(pick.flatMap(name => profiles[name as keyof typeof profiles]))].join('\n') + '\n', 'ignore');
+}
+
+export async function editorConfig() {
+  const document = vscode.window.activeTextEditor?.document;
+  const settings = vscode.workspace.getConfiguration('editor', document?.uri);
+  const spaces = settings.get('insertSpaces', true);
+  const size = settings.get('tabSize', 4);
+  const indent = Number.isInteger(size) && size >= 1 && size <= 16 ? size : 4;
+  const eol = document?.eol === vscode.EndOfLine.CRLF ? 'crlf' : 'lf';
+  await untitled([
+    'root = true', '', '[*]', 'charset = utf-8',
+    'indent_style = ' + (spaces ? 'space' : 'tab'),
+    'indent_size = ' + indent, 'end_of_line = ' + eol,
+    'insert_final_newline = true', '',
+    '[*.md]', 'trim_trailing_whitespace = false', '',
+  ].join('\n'), 'ini');
+}
+
+export async function diagnostics() {
+  const all = vscode.languages.getDiagnostics();
+  const active = vscode.window.activeTextEditor?.document.uri.toString();
+  const severity = ['Error', 'Warning', 'Information', 'Hint'];
+  const picks = all.flatMap(([uri, diagnostics]) => {
+    if (uri.toString() !== active && !vscode.workspace.getWorkspaceFolder(uri)) return [];
+    const file = vscode.workspace.asRelativePath(uri, true);
+    return diagnostics.slice(0, 100).map(diagnostic => ({
+      uri, diagnostic, label: diagnostic.message.replace(/\s+/g, ' ').slice(0, 160),
+      description: severity[diagnostic.severity],
+      detail: file + ':' + (diagnostic.range.start.line + 1) + ' · ' + (diagnostic.source ?? 'VS Code'),
+    }));
+  }).sort((a, b) => a.diagnostic.severity - b.diagnostic.severity || a.detail.localeCompare(b.detail)).slice(0, 500);
+  if (!picks.length) { void vscode.window.showInformationMessage('No active-editor or workspace diagnostics reported by VS Code.'); return; }
+  const pick = await vscode.window.showQuickPick(picks, { matchOnDescription: true, matchOnDetail: true, placeHolder: 'Filter editor diagnostics by message, severity or file' });
+  if (pick) {
+    const document = await vscode.workspace.openTextDocument(pick.uri);
+    await vscode.window.showTextDocument(document, { selection: document.validateRange(pick.diagnostic.range) });
+  }
 }

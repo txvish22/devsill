@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Expanded the GitHub extension catalogue and added a separate workspace recommendations picker.
+- Added a task-comment picker across saved workspace source files, a diagnostics picker and an EditorConfig starter.
+- Added a command to open upstream credits. Users can open a catalogue result directly in VS Code Extensions.
+
 ## 0.1.0 · Preview
 
 - Added the searchable sidebar, recent actions, favorites and the offline workbench.

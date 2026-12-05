@@ -135,3 +135,61 @@ PicGo/vs-picgo
 coderoad/coderoad-vscode
 microsoft/vscode-jupyter
 googlecolab/colab-vscode
+# Code editing and productivity
+Gruntfuggly/todo-tree
+christian-kohler/path-intellisense
+christian-kohler/npm-intellisense
+oderwat/vscode-indent-rainbow
+fill-labs/vscode-indent-rainbow
+Tyriar/vscode-sort-lines
+dzhavat/bracket-pair-color-dlw
+wmaurer/vscode-jumpy
+alefragnani/vscode-Bookmarks
+kisstkondoros/gutter-preview
+formulahendry/vscode-auto-rename-tag
+VisualStudioExptTeam/VSCode-Intellicode
+# Git and version control
+gitlab-org/gitlab-vscode-extension
+codezombiech/gitignore
+vivaxy/vscode-conventional-commits
+# Web development
+vuejs/language-tools
+antfu/vscode-file-nesting-config
+formulahendry/vscode-auto-close-tag
+microsoft/vscode-edge-devtools
+unifiedjs/vscode-mdx
+# API and databases
+42Crunch/vscode-openapi
+Prisma/vscode
+supabase-community/postgres-language-server
+# Language support
+tamasfe/taplo
+clangd/vscode-clangd
+PowerShell/vscode-powershell
+microsoft/vscode-remote-release
+microsoft/vscode-remote-repositories-github
+redhat-developer/vscode-xml
+redhat-developer/vscode-commons
+llvm/vscode-llvm
+fwcd/vscode-kotlin
+ziglang/vscode-zig
+vscodevim/vimrc
+# Testing and debugging
+vitest-dev/vscode
+microsoft/vscode-test
+# Documentation and diagrams
+bierner/vscode-markdown-mermaid
+vsls-contrib/gistfs
+# Cloud and infrastructure
+kubernetes/vscode-kubernetes-tools
+ms-azuretools/vscode-azurefunctions
+redhat-developer/vscode-openshift-tools
+ms-azuretools/vscode-docker
+# Creative and miscellaneous
+PKief/vscode-material-icon-theme
+bierner/vscode-color-info
+janisdd/vscode-edit-csv
+mechatroner/vscode_rainbow_csv
+# Language support
+withastro/language-tools
+hashicorp/vscode-hcl

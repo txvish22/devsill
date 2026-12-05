@@ -33,6 +33,10 @@ exports.run = async () => {
     await markdownExtension.activate();
     assert.ok((await vscode.commands.getCommands(true)).includes('markdown.showPreviewToSide'));
   }
+  await vscode.commands.executeCommand('devsill.editorConfig');
+  assert.match(vscode.window.activeTextEditor.document.getText(), /^root = true\n/);
+  await vscode.commands.executeCommand('devsill.credits');
+  assert.match(vscode.window.activeTextEditor.document.getText(), /Feature inspirations/);
   await vscode.commands.executeCommand('devsill.boilerplate');
   assert.match(vscode.window.activeTextEditor.document.getText(), /^<!doctype html>/);
   assert.equal(vscode.window.activeTextEditor.document.languageId, 'html');

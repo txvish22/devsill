@@ -80,6 +80,13 @@ test('Redaction masks tokens, private keys and quoted assignments', () => {
   for (const sensitive of ['synthetic passphrase', 'ghp_', 'exampletoken123', '\nFAKE\n']) assert.ok(!result.includes(sensitive));
   assert.match(result, /secret=process\.env\.SECRET/);
 });
+test('task comment labels cover common comment styles and limit text', () => {
+  assert.equal(editor.commentTask('  /* FIXME: handle partial reads */'), 'FIXME · handle partial reads');
+  assert.equal(editor.commentTask('<!-- TODO document usage -->'), 'TODO · document usage');
+  assert.equal(editor.commentTask('const task = TODO_VALUE'), undefined);
+  assert.equal(editor.commentTask('  # HACK'), 'HACK');
+  assert.equal(editor.commentTask('// TODO ' + 'x'.repeat(500)).length, 147);
+});
 test('Markdown outline skips fences and disambiguates headings', () => {
   const markdown = '# Title\n## Intro\n~~~md\n## Skip\n~~~\n### API\n## Intro\n## Intro-1';
   assert.equal(editor.outline(markdown), '- [Intro](#intro)\n  - [API](#api)\n- [Intro](#intro-1)\n- [Intro-1](#intro-1-1)');

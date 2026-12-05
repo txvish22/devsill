@@ -15,7 +15,7 @@ Core utilities run offline with VS Code’s included extension host. Git and exe
 | Area | Tools |
 | --- | --- |
 | Data | JSON formatting and validation, CSV conversion, YAML/TOML/XML utilities, regex and replacement preview, text diff, hashes, Base64, timestamps, UUIDs, random passwords, colors, JWT inspection, and more |
-| Editor | Selection and line transformations, comment navigation, bookmarks, formatting and import actions |
+| Editor | Selection and line transformations, workspace task comments, diagnostics, bookmarks, formatting and import actions |
 | API | Explicit HTTP requests, bounded text and JSON responses, cancellation, named endpoint shortcuts, HTTPS Bearer tokens via SecretStorage |
 | SQLite | Read-only local table listing, column metadata and paginated rows |
 | Git and Run | Read-only Git inspection, native Source Control, and explicitly confirmed file or npm script execution in trusted workspaces |
@@ -24,6 +24,8 @@ Core utilities run offline with VS Code’s included extension host. Git and exe
 | Security and AI | Local redaction preview, an optional InvisiScan command launcher, and offline prompt templates with optional local masking |
 | Discovery | Search the curated extension catalogue, see installed extensions, and review recommendations based on workspace files |
 | Testing | Shortcuts to VS Code’s Test Explorer and Run and Debug |
+
+Use **Devsill: Find extensions for this workspace** for optional recommendations. The catalogue also shows upstream repositories and declared licenses. Use **Devsill: Show upstream extension credits** to read the credits in the editor.
 
 The static HTML preview renders structure using browser default styles. The SQLite panel uses generated read-only queries and opens JSON output in the editor. Redaction is pattern-based. Review results before sharing.
 

@@ -1,6 +1,7 @@
 """Generate a public-repository catalogue from a newline-delimited seed file."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import argparse
 import json
 import re
 import subprocess
@@ -51,6 +52,51 @@ DOCS = {
     'txvish22/invisiscan': ('txvish.invisiscan', 'Local secret detection and redaction', 'Keep findings masked and avoid clipboard shortcut conflicts.'),
 }
 
+MARKETPLACE = {
+    'tailwindlabs/tailwindcss-intellisense': (
+        'bradlc.vscode-tailwindcss', 'Tailwind CSS IntelliSense', 'Tailwind class completions and diagnostics',
+    ),
+    'sveltejs/language-tools': (
+        'svelte.svelte-vscode', 'Svelte for VS Code', 'Svelte language intelligence',
+    ),
+    'rust-lang/rust-analyzer': (
+        'rust-lang.rust-analyzer', 'rust-analyzer', 'Rust language service and Cargo integration',
+    ),
+    'golang/vscode-go': (
+        'golang.go', 'Go', 'Go language tools, debugging and tests',
+    ),
+    'github/vscode-github-actions': (
+        'github.vscode-github-actions', 'GitHub Actions', 'Workflow authoring, validation and GitHub Actions status',
+    ),
+    'microsoft/playwright-vscode': (
+        'ms-playwright.playwright', 'Playwright Test for VS Code', 'Run and debug Playwright tests',
+    ),
+    'vuejs/language-tools': (
+        'vue.volar', 'Vue (Official)', 'Vue language intelligence and TypeScript support',
+    ),
+    'withastro/language-tools': (
+        'astro-build.astro-vscode', 'Astro', 'Astro language support and formatting',
+    ),
+    'PowerShell/vscode-powershell': (
+        'ms-vscode.powershell', 'PowerShell', 'PowerShell editing, formatting and debugging',
+    ),
+    'microsoft/vscode-cpptools': (
+        'ms-vscode.cpptools', 'C/C++', 'C and C++ language tools and debugging',
+    ),
+    'Dart-Code/Dart-Code': (
+        'Dart-Code.dart-code', 'Dart', 'Dart IntelliSense, package and debugging tools',
+    ),
+    'hashicorp/vscode-hcl': (
+        'hashicorp.hcl', 'HashiCorp HCL', 'HCL editing and syntax support',
+    ),
+    'tamasfe/taplo': (
+        'tamasfe.even-better-toml', 'Even Better TOML', 'TOML formatting, validation and schema support',
+    ),
+    'microsoft/vscode-containers': (
+        'ms-azuretools.vscode-containers', 'Container Tools', 'Manage containers and author Dockerfiles and Compose files',
+    ),
+}
+
 def inspect(item):
     category, repo = item
     page = fetch('https://github.com/' + repo)
@@ -63,6 +109,9 @@ def inspect(item):
         package = {}
     item_id = '.'.join((package['publisher'], package['name'])) if all(isinstance(package.get(k), str) for k in ['publisher', 'name']) else None
     item_meta = DOCS.get(repo, (None, None, None))
+    listed = MARKETPLACE.get(repo)
+    if item_id and not re.fullmatch(r'[a-z0-9_-]+\.[a-z0-9_-]+', item_id, re.IGNORECASE):
+        item_id = None
     license_info = package.get('license')
     license_link = re.search(r'"licenseInfo":\{"name":"([^"]+)"', page)
     oid = re.search(r'"currentOid":"([0-9a-f]{40})"', page)
@@ -73,11 +122,11 @@ def inspect(item):
     import html
     feature, feasibility = FOCUS[category]
     return {
-        'name': package.get('displayName') or repo.split('/')[-1],
+        'name': listed[1] if listed else package.get('displayName') or repo.split('/')[-1],
         'repository': 'https://github.com/' + repo,
         'category': category,
-        'marketplaceId': item_id or item_meta[0],
-        'functionality': item_meta[1] or package.get('description') or (html.unescape(description.group(1)).split(' - ')[0] if description else feature),
+        'marketplaceId': listed[0] if listed else item_id or item_meta[0],
+        'functionality': listed[2] if listed else item_meta[1] or package.get('description') or (html.unescape(description.group(1)).split(' - ')[0] if description else feature),
         'declaredLicense': license_info or (license_link.group(1) if license_link else None),
         'dependencyLicenses': 'No upstream dependencies reused. Full transitive audit pending any adoption.',
         'latestMaintenanceActivity': tip_date[1] if tip_date else pushed[1] if pushed else None,
@@ -86,7 +135,7 @@ def inspect(item):
         'platformCompatibility': package.get('os') or None,
         'externalRequirementsAndSecurity': item_meta[2] or 'Review platform, runtime, data access and execution requirements before enabling.',
         'integration': feasibility,
-        'evidence': 'Repository and root manifest' if page and package else 'Root manifest' if package else 'Repository page' if page else 'Seed only',
+        'evidence': 'Repository and root manifest' if page and package else 'Root manifest' if package else 'Repository page' if page else 'Marketplace listing' if listed else 'Seed only',
     }
 
 def main():
@@ -100,9 +149,20 @@ def main():
     for category, repos in EXTRAS.items():
         for repo in repos:
             entries.setdefault(repo.casefold(), (category, repo))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--incremental', action='store_true', help='Only fetch newly added repositories.')
+    args = parser.parse_args()
+    output = ROOT / 'docs/research-catalogue.json'
+    existing = {
+        record['repository'].casefold(): record
+        for record in json.loads(output.read_text())
+    } if args.incremental and output.exists() else {}
     with ThreadPoolExecutor(max_workers=10) as pool:
-        records = list(pool.map(inspect, entries.values()))
-    (ROOT / 'docs/research-catalogue.json').write_text(json.dumps(records, indent=2, ensure_ascii=False) + '\n')
+        records = list(pool.map(
+            lambda row: existing.get(('https://github.com/' + row[1]).casefold()) or inspect(row),
+            entries.values(),
+        ))
+    output.write_text(json.dumps(records, indent=2, ensure_ascii=False) + '\n')
     from collections import Counter
     print(Counter(record['evidence'] for record in records))
 

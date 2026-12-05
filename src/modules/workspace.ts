@@ -4,6 +4,7 @@ import { constants } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { extname, isAbsolute, relative, sep } from 'node:path';
 import { untitled } from '../core/shared';
+import { commentTask } from './editor';
 
 const excluded = '**/{.git,node_modules,vendor,.venv,venv,dist,build,coverage,.next,target}/**';
 function inside(root: string, candidate: string) {
@@ -107,4 +108,46 @@ export async function infrastructure() {
   if (!choices.length) { void vscode.window.showInformationMessage('Devsill found no matching local CI or infrastructure files.'); return; }
   const picked = await vscode.window.showQuickPick(choices, { placeHolder: 'Open an infrastructure configuration (up to 200 files)' });
   if (picked) { await localFile(picked.uri); await vscode.window.showTextDocument(picked.uri); }
+}
+
+export async function workspaceTasks() {
+  if (!vscode.workspace.workspaceFolders?.length) throw new Error('Open a workspace folder first.');
+  const files = '**/*.{js,jsx,ts,tsx,mjs,cjs,py,go,rs,java,kt,swift,rb,php,c,cpp,h,hpp,cs,sh,ps1,html,css,scss,vue,svelte,sql,md,yml,yaml,toml}';
+  const picks = await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'Devsill · Finding task comments', cancellable: true }, async (_progress, token) => {
+    const maximum = Math.min(300, Math.max(1, vscode.workspace.getConfiguration('devsill').get('scanLimit', 300)));
+    const uris = await vscode.workspace.findFiles(files, excluded, maximum, token);
+    const matches: (vscode.QuickPickItem & { uri: vscode.Uri; line: number })[] = [];
+    const limit = 128 * 1024;
+    for (const uri of uris) {
+      if (token.isCancellationRequested || matches.length >= 300) break;
+      try {
+        const path = await localFile(uri);
+        const flags = constants.O_RDONLY | (process.platform === 'win32' ? 0 : constants.O_NOFOLLOW);
+        const file = await open(path, flags);
+        try {
+          const stats = await file.stat();
+          if (!stats.isFile() || stats.size > limit) continue;
+          const buffer = Buffer.alloc(stats.size);
+          const { bytesRead } = await file.read(buffer, 0, buffer.length, 0);
+          if (buffer.includes(0)) continue;
+          const lines = buffer.subarray(0, bytesRead).toString('utf8').split(/\r?\n/);
+          const name = vscode.workspace.asRelativePath(uri, true);
+          for (let line = 0; line < lines.length && matches.length < 300; line++) {
+            const label = commentTask(lines[line]);
+            if (label) matches.push({ label, description: name + ':' + (line + 1), uri, line });
+          }
+        } finally { await file.close(); }
+      } catch { /* Skip paths that disappeared or no longer point at a regular workspace file. */ }
+    }
+    return token.isCancellationRequested ? undefined : matches;
+  });
+  if (!picks) return;
+  if (!picks.length) { void vscode.window.showInformationMessage('No task comments found in the sampled workspace source files.'); return; }
+  const pick = await vscode.window.showQuickPick(picks, { matchOnDescription: true, placeHolder: 'Jump to a saved workspace task comment (up to 300 files and matches)' });
+  if (pick) {
+    await localFile(pick.uri);
+    const document = await vscode.workspace.openTextDocument(pick.uri);
+    const position = document.validatePosition(new vscode.Position(pick.line, 0));
+    await vscode.window.showTextDocument(document, { selection: new vscode.Range(position, position) });
+  }
 }

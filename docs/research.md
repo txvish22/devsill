@@ -11,4 +11,4 @@ The JSON catalogue aggregates the supplied seed list and additional entries. For
 
 Design decisions include using native VS Code providers for formatting and refactors, independently building the offline workbench and HTTP client, and keeping specialist language tools optional. The only runtime bridge to InvisiScan calls command IDs declared in its published extension manifest. No upstream extension code or dependencies are bundled.
 
-Read [research-catalogue.json](research-catalogue.json) for individual records and [research-seeds.txt](research-seeds.txt) for the supplied seed roster. Run `python3 scripts/research.py` to refresh. Discovery remains a bounded, curated sample of public projects.
+Read [research-catalogue.json](research-catalogue.json) for individual records and [research-seeds.txt](research-seeds.txt) for the supplied seed roster. Run `python3 scripts/research.py` to refresh or add `--incremental` to check new additions. Repositories without sufficient evidence stay in the research file. The extension serves entries with public repository or manifest evidence. Discovery remains a bounded, curated sample of public projects.
