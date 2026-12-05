@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Bundled Ruff for offline Python document formatting, including VS Code’s Format Document command.
+
 ## 0.4.0
 
 - Expanded the offline catalogue with validated GitHub repositories and Visual Studio Marketplace listings.

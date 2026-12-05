@@ -62,8 +62,12 @@ export async function discover(context: vscode.ExtensionContext, mode: Discovery
     });
   if (!results) return;
   const hidden = context.workspaceState.get<string[]>('dismissedRecommendations', []);
+  const latestRelease = mode === 'new'
+    ? results.entries.flatMap(entry => entry.addedIn ? [entry.addedIn] : [])
+      .sort((a, b) => b.localeCompare(a, 'en', { numeric: true }))[0]
+    : undefined;
   const entries = mode === 'new'
-    ? results.entries.filter(entry => entry.addedIn === context.extension.packageJSON.version)
+    ? results.entries.filter(entry => latestRelease && entry.addedIn === latestRelease)
     : results.entries;
   const picks = entries.map(entry => {
     const id = entry.marketplaceId?.toLowerCase() ?? '';

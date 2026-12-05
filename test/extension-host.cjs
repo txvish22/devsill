@@ -26,6 +26,13 @@ exports.run = async () => {
   }
   console.log('host check: workspaceTrusted=' + vscode.workspace.isTrusted + ', expectedRestricted=' + !trusted);
   console.log('host measurements: activation ' + activationMs.toFixed(2) + ' ms; activation request ' + wall.toFixed(2) + ' ms; RSS delta ' + ((process.memoryUsage().rss - memoryBefore) / 1048576).toFixed(2) + ' MiB');
+  const python = await vscode.workspace.openTextDocument({ language: 'python', content: 'def add(a,b):\n return a+b\n' });
+  await vscode.window.showTextDocument(python);
+  const edits = await vscode.commands.executeCommand('vscode.executeFormatDocumentProvider', python.uri, { tabSize: 4, insertSpaces: true });
+  const expectedPython = 'def add(a, b):\n    return a + b\n';
+  assert.equal(edits[0].newText.replace(/\r\n/g, '\n'), expectedPython);
+  await vscode.commands.executeCommand('devsill.format');
+  assert.equal(python.getText().replace(/\r\n/g, '\n'), expectedPython);
   const markdown = await vscode.workspace.openTextDocument({ language: 'markdown', content: '# Devsill smoke test\n' });
   await vscode.window.showTextDocument(markdown);
   const markdownExtension = vscode.extensions.getExtension('vscode.markdown-language-features');

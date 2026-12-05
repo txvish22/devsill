@@ -14,7 +14,7 @@ with ZipFile(artifact) as bundle:
     assert manifest['version'] == package['version']
     assert not manifest.get('extensionPack') and not manifest.get('extensionDependencies')
     required = ['extension.vsixmanifest', 'extension/dist/worker.js', 'extension/dist/extension.js',
-                'extension/THIRD_PARTY_NOTICES.md', 'extension/docs/sbom.json',
+                'extension/THIRD_PARTY_NOTICES.md', 'extension/docs/sbom.json', 'extension/dist/ruff_wasm_bg.wasm',
                 'extension/media/view.css', 'extension/media/view.js', 'extension/media/extensions.json',
                 'extension/media/devsill-icon.png', 'extension/media/activity.svg']
     assert all(asset in bundle.namelist() for asset in required), 'VSIX is missing a runtime asset'

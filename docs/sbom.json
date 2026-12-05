@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:5b572cf9-f1be-412e-b206-150842dbc740",
+  "serialNumber": "urn:uuid:e59f2a7b-ab40-43ba-a7d6-293d174bcf1a",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T14:05:21.005Z",
+    "timestamp": "2026-12-05T17:05:09.419Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -19,14 +19,14 @@
       }
     ],
     "component": {
-      "bom-ref": "devsill@0.4.0",
+      "bom-ref": "devsill@0.4.1",
       "type": "library",
       "name": "devsill",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "scope": "required",
       "author": "Tavish Shukla",
       "description": "Searchable offline utilities, editor tools, local workspace inspection, Git, HTTP, and more in one VS Code extension.",
-      "purl": "pkg:npm/devsill@0.4.0",
+      "purl": "pkg:npm/devsill@0.4.1",
       "properties": [],
       "externalReferences": [
         {
@@ -52,6 +52,43 @@
     }
   },
   "components": [
+    {
+      "bom-ref": "@astral-sh/ruff-wasm-nodejs@0.17.6",
+      "type": "library",
+      "name": "@astral-sh/ruff-wasm-nodejs",
+      "version": "0.17.6",
+      "scope": "required",
+      "description": "WebAssembly bindings for Ruff",
+      "purl": "pkg:npm/%40astral-sh/ruff-wasm-nodejs@0.17.6",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@astral-sh/ruff-wasm-nodejs/-/ruff-wasm-nodejs-0.17.6.tgz"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/astral-sh/ruff"
+        },
+        {
+          "type": "website",
+          "url": "https://docs.astral.sh/ruff"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8270d4fb648278ef3a6e0b699f41e4db17a0412f31cedb85ed36cb236a1b1a29a827f18ae6029f6856ec7841606be0e7f9235fe322c2076f8f96f863f3fa3c88"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
     {
       "bom-ref": "@nodable/entities@3.1.0",
       "type": "library",
@@ -767,13 +804,18 @@
   ],
   "dependencies": [
     {
-      "ref": "devsill@0.4.0",
+      "ref": "devsill@0.4.1",
       "dependsOn": [
+        "@astral-sh/ruff-wasm-nodejs@0.17.6",
         "fast-xml-parser@5.12.1",
         "sanitize-html@2.18.2",
         "smol-toml@1.9.1",
         "yaml@2.9.1"
       ]
+    },
+    {
+      "ref": "@astral-sh/ruff-wasm-nodejs@0.17.6",
+      "dependsOn": []
     },
     {
       "ref": "@nodable/entities@3.1.0",

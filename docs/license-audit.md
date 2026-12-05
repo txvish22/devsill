@@ -4,6 +4,7 @@ Devsill is MIT-licensed. The table covers code identified in the emitted extensi
 
 | Packaged code | Version | Declared SPDX license |
 | --- | --- | --- |
+| @astral-sh/ruff-wasm-nodejs | 0.17.6 | MIT |
 | @nodable/entities | 3.1.0 | MIT |
 | anynum | 1.0.1 | MIT |
 | dayjs | 1.11.23 | MIT |

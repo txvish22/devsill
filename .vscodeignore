@@ -1,6 +1,7 @@
 **
 !package.json
 !dist/extension.js
+!dist/ruff_wasm_bg.wasm
 !dist/extension.js.LEGAL.txt
 !dist/worker.js
 !dist/worker.js.LEGAL.txt

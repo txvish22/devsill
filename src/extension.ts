@@ -20,7 +20,23 @@ export function activate(context: vscode.ExtensionContext) {
     workbench: async () => (await import('./modules/tools.js')).workbench(context, panels),
     compareText: async () => (await import('./modules/tools.js')).compareText(panels),
     edit: async () => (await import('./modules/editor.js')).edit(),
-    format: native('editor.action.formatDocument'),
+    format: async () => {
+      const editor = vscode.window.activeTextEditor;
+      if (!editor) throw new Error('Open a document to format.');
+      if (editor.document.languageId !== 'python') {
+        return vscode.commands.executeCommand('editor.action.formatDocument');
+      }
+      const { pythonFormattingEdits } = await import('./modules/python-format.js');
+      const version = editor.document.version;
+      const edits = pythonFormattingEdits(editor.document);
+      if (!edits.length) {
+        void vscode.window.setStatusBarMessage('Devsill · Python document already formatted', 3000);
+        return;
+      }
+      if (editor.document.version !== version || !await editor.edit(builder => {
+        for (const edit of edits) builder.replace(edit.range, edit.newText);
+      })) throw new Error('The document changed while formatting. Try again.');
+    },
     formatSelection: native('editor.action.formatSelection'),
     imports: native('editor.action.organizeImports'),
     symbols: native('workbench.action.gotoSymbol'),
@@ -79,6 +95,12 @@ export function activate(context: vscode.ExtensionContext) {
   };
   const dashboard = new Dashboard(context, run);
   context.subscriptions.push(log, processOutput, panels, { dispose: () => runner?.dispose() },
+    vscode.languages.registerDocumentFormattingEditProvider('python', {
+      async provideDocumentFormattingEdits(document, _options, token) {
+        const { pythonFormattingEdits } = await import('./modules/python-format.js');
+        return token.isCancellationRequested ? [] : pythonFormattingEdits(document);
+      },
+    }),
     vscode.window.registerWebviewViewProvider('devsill.sidebar', dashboard),
     vscode.commands.registerCommand('devsill.search', async () => {
       const chosen = await vscode.window.showQuickPick(actions.filter(action => !('trust' in action && action.trust) || vscode.workspace.isTrusted).map(action => ({
