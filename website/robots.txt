@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://txvish22.github.io/devsill/sitemap.xml

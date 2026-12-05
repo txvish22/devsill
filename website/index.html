@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Devsill · The VS Code developer toolkit</title>
+<meta name="description" content="Searchable offline utilities, editor tools, local SQLite, Git, HTTP, and workspace inspection in one Visual Studio Code extension.">
+<meta property="og:title" content="Devsill · The VS Code developer toolkit">
+<meta property="og:description" content="A searchable toolkit for text, data, Git, HTTP, and local development.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://txvish22.github.io/devsill/">
+<meta property="og:image" content="https://txvish22.github.io/devsill/icon.png">
+<link rel="canonical" href="https://txvish22.github.io/devsill/">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="site.css">
+<script src="demo.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Devsill","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","softwareVersion":"0.1.0","url":"https://txvish22.github.io/devsill/","codeRepository":"https://github.com/txvish22/devsill","license":"https://github.com/txvish22/devsill/blob/main/LICENSE","isAccessibleForFree":true}</script>
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><img src="icon.png" width="34" height="34" alt=""> Devsill</a><nav aria-label="Main"><a href="#features">Tools</a><a href="#demo">Demo</a><a href="#install">Install</a><a href="privacy.html">Privacy</a><a href="https://github.com/txvish22/devsill">GitHub ↗</a></nav></header>
+<main>
+<section class="hero layout">
+<div><p class="eyebrow">Visual Studio Code extension</p><h1>Find the tool.<br>Stay in the editor.</h1><p class="intro">Format data, compare text, inspect Git history, and send HTTP requests from one searchable toolkit. The core works offline as soon as you install it.</p>
+<div class="links"><a class="primary" href="#install">Install the preview</a><a href="#demo">Try an offline tool ↓</a></div></div>
+<div class="hero-demo" aria-label="Illustration of the Devsill sidebar"><div class="hero-title"><img src="icon.png" width="21" height="21" alt=""> Toolkit</div><div class="hero-search">⌕ &nbsp; format json</div><div class="hero-match">Open text and data workbench <small>Data</small></div><div class="hero-code"><code><span>{</span><br>&nbsp;&nbsp;"project": "devsill",<br>&nbsp;&nbsp;"offline": true<br><span>}</span></code></div><p>Workbench · Format JSON</p></div>
+</section>
+<section id="features" class="section"><p class="eyebrow">What’s inside</p><h2>Tools for the work between edits</h2><div class="feature-list">
+<article><h3>Text and data</h3><p>Format JSON, convert CSV and YAML, test regular expressions, compare text, and calculate hashes.</p></article>
+<article><h3>Local development</h3><p>Inspect Git history and SQLite tables, compare files, open a static HTML preview, and browse workspace files by size.</p></article>
+<article><h3>API requests</h3><p>Send requests on demand, inspect the response, and save HTTPS Bearer tokens through the editor’s SecretStorage.</p></article>
+<article><h3>Editor shortcuts</h3><p>Favorite frequent tools, jump to TODOs, create Markdown outlines, and discover extensions relevant to the current workspace.</p></article>
+</div></section>
+<section id="demo" class="section"><p class="eyebrow">Interactive demo</p><h2>Try the text workbench</h2><p>These sample operations run in this page with no network requests.</p>
+<form id="demo-form"><div class="demo-top"><label for="operation">Operation</label><select id="operation"><option value="format">Format JSON</option><option value="minify">Minify JSON</option><option value="base64">Encode Base64</option><option value="uri">Encode URL component</option><option value="sha">SHA-256</option></select><button type="submit">Run</button></div>
+<div class="demo-grid"><div><label for="source">Input</label><textarea id="source" maxlength="65536" spellcheck="false">{"tool":"Devsill","offline":true,"modules":["data","editor"]}</textarea></div><div><label for="result">Output</label><textarea id="result" readonly></textarea></div></div><p id="demo-status" role="status"></p></form>
+</section>
+<section id="install" class="section"><p class="eyebrow">Installation</p><h2>Install from a VSIX</h2><ol><li>Get the preview VSIX from the project’s release channel or build it from source.</li><li>In VS Code 1.100 or later, open Extensions, select the <strong>…</strong> menu and choose <strong>Install from VSIX…</strong>.</li><li>Open Devsill in the Activity Bar or run <strong>Devsill: Search tools</strong>.</li></ol><p>The Marketplace listing is pending approval.</p><div class="links"><a class="primary" href="https://github.com/txvish22/devsill/releases">GitHub releases</a><a href="https://github.com/txvish22/devsill#development">Build from source ↗</a></div></section>
+<section id="faq" class="section"><p class="eyebrow">FAQ</p><h2>Before you install</h2>
+<details><summary>Do I need Python, Node.js, or an account?</summary><p>VS Code includes the host used by the core. Run commands rely on language runtimes you already have. Git requires Git, and SQLite requires support in the desktop host.</p></details>
+<details><summary>Does the extension upload my code?</summary><p>Offline tools process your input locally. The HTTP client sends the request you enter when you select Send. See the <a href="privacy.html">privacy details</a>.</p></details>
+<details><summary>Will Devsill install recommended extensions?</summary><p>Recommendations open the repository or Marketplace page when you choose a link. Install extensions through VS Code when you need them.</p></details>
+</section>
+</main><footer><span>Devsill · MIT</span><nav aria-label="Project documents"><a href="https://github.com/txvish22/devsill/blob/main/docs/features.md">Feature matrix</a><a href="https://github.com/txvish22/devsill/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/txvish22/devsill/blob/main/CREDITS.md">Credits</a></nav></footer>
+</body></html>
