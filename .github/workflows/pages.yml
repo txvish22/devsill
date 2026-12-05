@@ -1,8 +1,5 @@
-name: deploy project website
+name: deploy website with GitHub Actions
 on:
-  push:
-    branches: [main]
-    paths: [website/**, .github/workflows/pages.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,5 +20,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website
+          name: devsill-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/deploy-pages@v4
         id: deployment
+        with:
+          artifact_name: devsill-pages-${{ github.run_id }}-${{ github.run_attempt }}

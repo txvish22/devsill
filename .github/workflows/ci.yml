@@ -35,10 +35,11 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: |
-          if command -v import >/dev/null; then
-            export DEVSILL_CAPTURE="$RUNNER_TEMP/devsill-captures"
-            mkdir -p "$DEVSILL_CAPTURE"
-          fi
+          python3 -m venv "$RUNNER_TEMP/devsill-capture-venv"
+          "$RUNNER_TEMP/devsill-capture-venv/bin/python" -m pip install --quiet Pillow
+          export DEVSILL_CAPTURE="$RUNNER_TEMP/devsill-captures"
+          export DEVSILL_CAPTURE_PYTHON="$RUNNER_TEMP/devsill-capture-venv/bin/python"
+          mkdir -p "$DEVSILL_CAPTURE"
           xvfb-run -a npm run test:host
       - uses: actions/upload-artifact@v4
         if: always()

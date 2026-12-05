@@ -40,13 +40,17 @@ exports.run = async () => {
   assert.ok(vscode.window.tabGroups.all.some(group => group.tabs.some(tab => tab.label.includes('Static HTML'))));
   const fixture = vscode.workspace.workspaceFolders[0].uri;
   const document = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(fixture, 'sample.json'));
-  await vscode.window.showTextDocument(document);
+  const editor = await vscode.window.showTextDocument(document);
+  editor.selection = new vscode.Selection(document.positionAt(0), document.positionAt(document.getText().length));
   await vscode.commands.executeCommand('devsill.workbench');
   assert.ok(vscode.window.tabGroups.all.some(group => group.tabs.some(tab => tab.label.includes('Workbench'))));
   await vscode.commands.executeCommand('workbench.view.extension.devsill');
   if (process.env.DEVSILL_CAPTURE && trusted) {
     await new Promise(resolve => setTimeout(resolve, 950));
-    await new Promise((resolve, reject) => execFile('import', ['-window', 'root', join(process.env.DEVSILL_CAPTURE, 'devsill-workbench.png')], error => error ? reject(error) : resolve()));
+    const capturePath = join(process.env.DEVSILL_CAPTURE, 'devsill-workbench.png');
+    const capture = 'from PIL import ImageGrab; import os,sys; ImageGrab.grab(xdisplay=os.environ["DISPLAY"]).save(sys.argv[1])';
+    await new Promise((resolve, reject) => execFile(process.env.DEVSILL_CAPTURE_PYTHON || 'python3', ['-c', capture, capturePath], error => error ? reject(error) : resolve()));
+
   }
   console.log('host smoke: command registration, sidebar, generated HTML, static preview, workbench');
 };
