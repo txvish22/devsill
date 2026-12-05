@@ -1,6 +1,6 @@
 {
   "name": "devsill",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Searchable offline utilities, editor tools, local workspace inspection, Git, HTTP, and more in one VS Code extension.",
   "main": "./dist/extension.js",
   "activationEvents": [
@@ -41,6 +41,7 @@
   "dependencies": {
     "@astral-sh/ruff-wasm-nodejs": "0.17.6",
     "fast-xml-parser": "5.12.1",
+    "prettier": "3.10.2",
     "sanitize-html": "2.18.2",
     "smol-toml": "1.9.1",
     "yaml": "2.9.1"

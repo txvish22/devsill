@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- Bundled offline formatting for common web and data languages and labeled optional tools that use a local runtime or VS Code language provider.
+
 ## 0.4.1
 
 - Bundled Ruff for offline Python document formatting, including VS Code’s Format Document command.

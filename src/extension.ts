@@ -16,28 +16,28 @@ export function activate(context: vscode.ExtensionContext) {
     return runner ??= new Runner(processOutput);
   };
   const native = (id: string, ...args: unknown[]) => () => vscode.commands.executeCommand(id, ...args);
+  const formatEditor = async (selectionOnly: boolean) => {
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) throw new Error('Open a document to format.');
+    if (selectionOnly && editor.selection.isEmpty) throw new Error('Select code to format first.');
+    const version = editor.document.version;
+    const edits = editor.document.languageId === 'python' && !selectionOnly
+      ? (await import('./modules/python-format.js')).pythonFormattingEdits(editor.document)
+      : await (await import('./modules/document-format.js')).bundledFormattingEdits(editor, selectionOnly);
+    if (!edits) {
+      throw new Error('Devsill has no built-in ' + (selectionOnly ? 'selection' : 'document') + ' formatter for ' + editor.document.languageId + '.');
+    }
+    if (editor.document.version !== version || (edits.length && !await editor.edit(builder => {
+      for (const edit of edits) builder.replace(edit.range, edit.newText);
+    }))) throw new Error('The document changed while formatting. Try again.');
+    if (!edits.length) void vscode.window.setStatusBarMessage('Devsill · Already formatted', 3000);
+  };
   const routes: Record<string, Command> = {
     workbench: async () => (await import('./modules/tools.js')).workbench(context, panels),
     compareText: async () => (await import('./modules/tools.js')).compareText(panels),
     edit: async () => (await import('./modules/editor.js')).edit(),
-    format: async () => {
-      const editor = vscode.window.activeTextEditor;
-      if (!editor) throw new Error('Open a document to format.');
-      if (editor.document.languageId !== 'python') {
-        return vscode.commands.executeCommand('editor.action.formatDocument');
-      }
-      const { pythonFormattingEdits } = await import('./modules/python-format.js');
-      const version = editor.document.version;
-      const edits = pythonFormattingEdits(editor.document);
-      if (!edits.length) {
-        void vscode.window.setStatusBarMessage('Devsill · Python document already formatted', 3000);
-        return;
-      }
-      if (editor.document.version !== version || !await editor.edit(builder => {
-        for (const edit of edits) builder.replace(edit.range, edit.newText);
-      })) throw new Error('The document changed while formatting. Try again.');
-    },
-    formatSelection: native('editor.action.formatSelection'),
+    format: () => formatEditor(false),
+    formatSelection: () => formatEditor(true),
     imports: native('editor.action.organizeImports'),
     symbols: native('workbench.action.gotoSymbol'),
     todos: async () => (await import('./modules/editor.js')).todos(),

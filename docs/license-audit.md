@@ -26,6 +26,7 @@ Devsill is MIT-licensed. The table covers code identified in the emitted extensi
 | path-expression-matcher | 1.6.2 | MIT |
 | picocolors | 1.1.1 | ISC |
 | postcss | 8.5.34 | MIT |
+| prettier | 3.10.2 | MIT |
 | sanitize-html | 2.18.2 | MIT |
 | smol-toml | 1.9.1 | BSD-3-Clause |
 | source-map-js | 1.3.0 | BSD-3-Clause |

@@ -10,7 +10,9 @@ Devsill puts everyday developer tools in one searchable VS Code sidebar. Install
 
 Try the [interactive project website](https://txvish22.github.io/devsill/). For a local preview, open `website/index.html` in a browser or serve the `website` directory using a static server.
 
-Core utilities run offline with VS Code’s included extension host. **Devsill: Format document** formats Python files offline using bundled Ruff defaults, with no Python installation or companion extension required. Other languages use the providers available in your editor. Git and execution commands need the corresponding local tool. SQLite requires a compatible desktop extension host.
+Core utilities run offline with VS Code’s included extension host. **Devsill: Format document** bundles Ruff for Python and Prettier for JavaScript, TypeScript, JSX, TSX, JSON, JSONC, HTML, Vue, CSS, SCSS, Less, Markdown, YAML, and GraphQL. These use bundled formatter settings and need no companion extension or project dependency. Python formatting uses Ruff defaults.
+
+Git inspection and running files or npm scripts are optional and use locally installed tools. Import organization and symbol navigation use the language providers available in VS Code. SQLite inspection uses the SQLite module shipped by compatible VS Code desktop builds.
 
 ## What's included
 

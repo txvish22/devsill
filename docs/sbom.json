@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:e59f2a7b-ab40-43ba-a7d6-293d174bcf1a",
+  "serialNumber": "urn:uuid:500925e0-23df-488c-bfaf-11cd62d1863c",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T17:05:09.419Z",
+    "timestamp": "2026-12-05T17:10:52.856Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -19,14 +19,14 @@
       }
     ],
     "component": {
-      "bom-ref": "devsill@0.4.1",
+      "bom-ref": "devsill@0.4.2",
       "type": "library",
       "name": "devsill",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "scope": "required",
       "author": "Tavish Shukla",
       "description": "Searchable offline utilities, editor tools, local workspace inspection, Git, HTTP, and more in one VS Code extension.",
-      "purl": "pkg:npm/devsill@0.4.1",
+      "purl": "pkg:npm/devsill@0.4.2",
       "properties": [],
       "externalReferences": [
         {
@@ -590,6 +590,40 @@
       ]
     },
     {
+      "bom-ref": "prettier@3.10.2",
+      "type": "library",
+      "name": "prettier",
+      "version": "3.10.2",
+      "scope": "required",
+      "author": "James Long",
+      "description": "Prettier is an opinionated code formatter",
+      "purl": "pkg:npm/prettier@3.10.2",
+      "properties": [],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/prettier/-/prettier-3.10.2.tgz"
+        },
+        {
+          "type": "website",
+          "url": "https://prettier.io"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "55018814e0b424d60bbdf4f9efe4eb7bdc2f829735363c7425c9d30f0443e8815018f4df3cc821be2d80ee04b06bf2347a62932b82a9048378996607c820cd0d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    {
       "bom-ref": "sanitize-html@2.18.2",
       "type": "library",
       "name": "sanitize-html",
@@ -804,10 +838,11 @@
   ],
   "dependencies": [
     {
-      "ref": "devsill@0.4.1",
+      "ref": "devsill@0.4.2",
       "dependsOn": [
         "@astral-sh/ruff-wasm-nodejs@0.17.6",
         "fast-xml-parser@5.12.1",
+        "prettier@3.10.2",
         "sanitize-html@2.18.2",
         "smol-toml@1.9.1",
         "yaml@2.9.1"
@@ -888,6 +923,10 @@
         "picocolors@1.1.1",
         "source-map-js@1.3.0"
       ]
+    },
+    {
+      "ref": "prettier@3.10.2",
+      "dependsOn": []
     },
     {
       "ref": "sanitize-html@2.18.2",
