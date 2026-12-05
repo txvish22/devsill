@@ -1,2 +1,36 @@
-# devsill
-An offline-first toolkit for VS Code.
+# Devsill
+
+Devsill puts everyday developer tools in one searchable VS Code sidebar. Install the extension, open the Devsill Activity Bar icon, or run **Devsill: Search tools** from the Command Palette. Pin frequent actions and return to recently opened ones.
+
+## Install the preview
+
+1. Download the Devsill VSIX. In VS Code 1.100 or later, open **Extensions**.
+2. Select **… → Install from VSIX…** and choose the downloaded file.
+3. Click **Devsill** in the Activity Bar. Search for **JSON**, **UUID**, **Git history**, or **HTTP client**.
+
+Core utilities run offline with VS Code’s included extension host. Git and execution commands need the corresponding local tool. SQLite requires a compatible desktop extension host. Language-aware actions use the providers available in your editor.
+
+## What's included
+
+| Area | Tools |
+| --- | --- |
+| Data | JSON formatting and validation, CSV conversion, YAML/TOML/XML utilities, regex and replacement preview, text diff, hashes, Base64, timestamps, UUIDs, random passwords, colors, JWT inspection, and more |
+| Editor | Selection and line transformations, comment navigation, bookmarks, formatting and import actions |
+| API | Explicit HTTP requests, bounded text and JSON responses, cancellation, named endpoint shortcuts, HTTPS Bearer tokens via SecretStorage |
+| SQLite | Read-only local table listing, column metadata and paginated rows |
+| Git and Run | Read-only Git inspection, native Source Control, and explicitly confirmed file or npm script execution in trusted workspaces |
+| Workspace | File overview, file comparison, checksums, CI configuration discovery |
+| Web and docs | Sandboxed static HTML structure preview, starter files, Markdown TOC and native Markdown preview |
+| Security and AI | Local redaction preview, an optional InvisiScan command launcher, and offline prompt templates with optional local masking |
+| Discovery | Search the curated extension catalogue, see installed extensions, and review recommendations based on workspace files |
+| Testing | Shortcuts to VS Code’s Test Explorer and Run and Debug |
+
+The static HTML preview renders structure using browser default styles. The SQLite panel uses generated read-only queries and opens JSON output in the editor. Redaction is pattern-based. Review results before sharing.
+
+Source and documentation are available at the [GitHub repository](https://github.com/txvish22/devsill). See the [feature matrix](https://github.com/txvish22/devsill/blob/main/docs/features.md) for scope and caveats.
+
+## Development
+
+Use Node.js 22 or later. Run `npm ci`, `npm test` and `npm run package`. `npm run test:host` runs a desktop VS Code smoke suite with a fresh test profile. A display or virtual display is required on Linux. See [contributing](https://github.com/txvish22/devsill/blob/main/CONTRIBUTING.md).
+
+MIT License. Bundled libraries retain their own terms.

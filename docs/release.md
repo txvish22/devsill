@@ -1,0 +1,9 @@
+# Publication
+
+The repository and GitHub Pages site are separate from Visual Studio Marketplace publishing. The preview VSIX can also be installed directly.
+
+Marketplace publishing uses the existing `txvish` publisher with a new trusted publishing registration for owner `txvish22`, repository `devsill` and workflow `publish-vscode-extension.yml`. The workflow uses GitHub OIDC and the VSCE flag used in the [InvisiScan workflow](https://github.com/txvish22/invisiscan/blob/main/.github/workflows/publish-vscode-extension.yml). The workflow is manual and requires the explicit input `publish-devsill`. Register the new repository before dispatching it after the owner approves first publication.
+
+Before cutover, verify the CI artifact on the intended OS, check the exact package contents, reconcile feature claims with the matrix, review the screenshots, and confirm the marketplace identity is still available. Before a future version, update the manifest and lockfile together and add release notes.
+
+The portfolio is a separate follow-up after the owner approves the design.

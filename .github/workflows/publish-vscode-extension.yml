@@ -1,0 +1,25 @@
+name: publish devsill to the marketplace
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type publish-devsill after approving this Marketplace publication
+        required: true
+        type: string
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.confirmation == 'publish-devsill'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx --no-install vsce publish --oidc --no-dependencies
