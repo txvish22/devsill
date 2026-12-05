@@ -1,28 +1,55 @@
-const form = document.querySelector('#demo-form');
-const output = document.querySelector('#result');
-const status = document.querySelector('#demo-status');
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  const source = document.querySelector('#source').value;
-  const operation = document.querySelector('#operation').value;
-  const button = form.querySelector('button');
-  button.disabled = true;
-  try {
-    let result;
-    switch (operation) {
-      case 'format': result = JSON.stringify(JSON.parse(source), null, 2); break;
-      case 'minify': result = JSON.stringify(JSON.parse(source)); break;
-      case 'base64': result = btoa(Array.from(new TextEncoder().encode(source), byte => String.fromCharCode(byte)).join('')); break;
-      case 'uri': result = encodeURIComponent(source); break;
-      case 'sha': result = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(source))), byte => byte.toString(16).padStart(2, '0')).join(''); break;
-      default: throw new Error('Select an operation.');
-    }
-    output.value = result;
-    status.textContent = 'Done.';
-  } catch {
-    output.value = '';
-    status.textContent = 'The operation could not process this input.';
-  } finally {
-    button.disabled = false;
-  }
-});
+(()=>{
+"use strict";
+const D=window.DEVSILL_DATA,$=id=>document.getElementById(id);
+if(!D)return;
+const demos={
+ json:{name:"Format JSON",group:"Data workbench",command:"Devsill: Open text and data workbench",status:"JSON",sample:'{"project":"devsill","offline":true,"tools":["format","compare","inspect"]}',run:s=>JSON.stringify(JSON.parse(s),null,2)},
+ base64:{name:"Encode Base64",group:"Data workbench",command:"Devsill: Open text and data workbench",status:"Base64",sample:"Devsill — local tools",run:s=>{const bytes=new TextEncoder().encode(s);let binary="";for(const b of bytes)binary+=String.fromCharCode(b);return btoa(binary)}},
+ sort:{name:"Sort lines",group:"Editor transformations",command:"Devsill: Transform selection or document",status:"Plain text",sample:"zebra\nalpha\nmango\nbeta",run:s=>{const eol=s.includes("\r\n")?"\r\n":"\n",lines=s.split(/\r?\n/),trailing=lines.length>1&&lines.at(-1)==="";if(trailing)lines.pop();return lines.sort((a,b)=>a.localeCompare(b)).join(eol)+(trailing?eol:"")}}
+};
+let current="json",state={},lastFocus=null,selected=0,results=[];
+Object.keys(demos).forEach(k=>state[k]={source:demos[k].sample,output:"",status:"Ready",error:false});
+const source=$("source"),result=$("result"),status=$("demo-status"),dialog=$("palette"),query=$("palette-query"),list=$("palette-results");
+function lineNumbers(){const n=Math.min(1000,source.value.split("\n").length);$("gutter").textContent=Array.from({length:n},(_,i)=>i+1).join("\n")}
+function renderDemo(k){const d=demos[k];if(!d)return;current=k;
+ $("demo-panel").hidden=false;$("command-info").hidden=true;$("info-tab").hidden=true;
+ document.querySelectorAll(".tab,.tool-choice").forEach(b=>{const on=b.dataset.demo===k;b.classList.toggle("selected",on);b.setAttribute("aria-pressed",String(on))});
+ $("crumb").textContent=d.group;$("operation-group").textContent="BUILT-IN / "+(k==="sort"?"EDITOR":"DATA");$("operation-title").textContent=d.name;$("operation-command").textContent=d.command;$("status-operation").textContent=d.status;
+ source.value=state[k].source;result.value=state[k].output;status.textContent=state[k].status;status.classList.toggle("error",state[k].error);$("copy-output").disabled=!result.value;lineNumbers();const panel=$("demo-panel");panel.classList.remove("panel-in");void panel.offsetWidth;panel.classList.add("panel-in");
+}
+function run(){if($("demo-panel").hidden)return;const st=state[current];st.source=source.value;try{if(new TextEncoder().encode(st.source).length>262144)throw Error("Input exceeds the 256 KiB limit.");st.output=demos[current].run(st.source);st.status="Completed";st.error=false}catch(e){st.output="";st.status=e instanceof SyntaxError?"Invalid JSON. Check the input.":String(e.message||"Unable to process input.");st.error=true}result.value=st.output;status.textContent=st.status;status.classList.toggle("error",st.error);$("copy-output").disabled=!st.output;result.classList.remove("output-in");void result.offsetWidth;result.classList.add("output-in")}
+async function copy(value,button){try{if(!navigator.clipboard)throw Error("Clipboard unavailable");await navigator.clipboard.writeText(value);const old=button.getAttribute("aria-label")||button.textContent;const original=button.innerHTML;button.textContent="Copied";setTimeout(()=>{button.innerHTML=original},1300);$("copy-status").textContent="Copied to clipboard.";return true}catch{if(button.id==="copy-output"){result.focus();result.select();status.textContent="Press Ctrl+C or Cmd+C to copy the selected output."}else{const r=document.createRange();r.selectNodeContents($("install-command"));const s=window.getSelection();s.removeAllRanges();s.addRange(r);$("copy-status").textContent="Command selected. Press Ctrl+C or Cmd+C to copy."}return false}}
+document.querySelectorAll("[data-demo]").forEach(b=>b.addEventListener("click",()=>{renderDemo(b.dataset.demo);if(b.classList.contains("feature-demo")){$("demo").scrollIntoView({block:"start"});source.focus({preventScroll:true})}}));
+source.addEventListener("input",()=>{state[current].source=source.value;lineNumbers()});source.addEventListener("scroll",()=>{$("gutter").scrollTop=source.scrollTop});
+$("run-demo").addEventListener("click",run);$("reset-demo").addEventListener("click",()=>{state[current]={source:demos[current].sample,output:"",status:"Ready",error:false};renderDemo(current);source.focus()});
+$("copy-install").addEventListener("click",()=>copy($("install-command").textContent,$("copy-install")));$("copy-output").addEventListener("click",()=>copy(result.value,$("copy-output")));
+const extra=Object.entries(demos).map(([key,d])=>({id:key,title:d.name,category:"Browser demo",keywords:d.command+" "+d.name,type:"Try here",demo:key}));
+function paletteItems(){const terms=query.value.trim().toLowerCase().replace(/^>/,"").split(/\s+/).filter(Boolean);let all=terms.length?[...extra,...D.commands]:[...extra,...D.commands];return all.filter(c=>terms.every(t=>(c.title+" "+c.id+" "+c.category+" "+(c.keywords||"")).toLowerCase().includes(t)))}
+function mark(scroll=false){[...list.children].forEach((b,i)=>b.setAttribute("aria-selected",String(i===selected)));if(results.length){query.setAttribute("aria-activedescendant","pal-"+selected);if(scroll)list.children[selected]?.scrollIntoView({block:"nearest"})}else query.removeAttribute("aria-activedescendant")}
+function renderPalette(){results=paletteItems();selected=0;list.replaceChildren();$("palette-count").textContent=results.length+" results · "+D.commands.length+" real commands + 3 browser demo shortcuts";
+ if(!results.length){const p=document.createElement("p");p.className="no-results";p.textContent="No matching commands.";list.append(p);query.removeAttribute("aria-activedescendant");return}
+ results.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.className="palette-row";b.id="pal-"+i;b.setAttribute("role","option");b.tabIndex=-1;const text=document.createElement("span");text.textContent=c.title;const small=document.createElement("small");small.textContent=c.demo?demos[c.demo].command:c.id+" · "+c.category;text.append(small);const kind=document.createElement("span");kind.className="kind";kind.textContent=c.type;b.append(text,kind);b.addEventListener("pointermove",()=>{selected=i;mark()});b.addEventListener("click",()=>choose(c));list.append(b)});mark();list.scrollTop=0}
+function open(){if(dialog.open)return;lastFocus=document.activeElement;query.value="";renderPalette();dialog.showModal();query.focus()}
+function close(){if(dialog.open)dialog.close()}
+dialog.addEventListener("close",()=>{if(lastFocus?.isConnected)lastFocus.focus()});
+function showInfo(c){$("demo-panel").hidden=true;$("command-info").hidden=false;$("info-tab").hidden=false;$("info-tab").textContent=c.title.replace("Devsill: ","");document.querySelectorAll(".tab,.tool-choice").forEach(b=>{b.classList.remove("selected");b.setAttribute("aria-pressed","false")});$("crumb").textContent=c.category;$("command-type").textContent=c.type.toUpperCase();$("command-title").textContent=c.title;$("command-id").textContent=c.id;
+ const desc={"Optional integration":"Requires the corresponding installed extension and a trusted workspace. Devsill calls supported commands; the external extension is not bundled.","VS Code action":"Delegates to an available VS Code command or language provider. Run this in the installed extension.","Discovery":"Search or inspect Devsill’s catalogue and installed-extension information in VS Code. Catalogue entries are not bundled tools.","Workspace / host":"Uses the real workspace or a compatible extension host. External runtimes, Git or a trusted workspace may be required.","Network on request":"Sends only requests you explicitly initiate in the installed HTTP client.","Built-in":"Available in the installed Devsill extension. This particular action is not simulated on the website."};$("command-description").textContent=desc[c.type]+(c.trust?" Workspace Trust is required.":"");$("status-operation").textContent=c.category}
+function choose(c){if(!c)return;close();if(c.demo)renderDemo(c.demo);else if(c.id==="devsill.workbench"||c.id==="devsill.search")renderDemo("json");else if(c.id==="devsill.edit")renderDemo("sort");else showInfo(c);$("workspace").scrollIntoView({block:"nearest"});setTimeout(()=>{if(!$("demo-panel").hidden)source.focus({preventScroll:true});else $("back-demo").focus({preventScroll:true})},0)}
+["open-palette","title-palette","sidebar-palette","activity-palette"].forEach(id=>$(id).addEventListener("click",open));$("close-palette").addEventListener("click",close);dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
+query.addEventListener("input",renderPalette);query.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(results.length){selected=(selected+(e.key==="ArrowDown"?1:-1)+results.length)%results.length;mark(true)}}else if(e.key==="Enter"){e.preventDefault();choose(results[selected])}});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==="p"){e.preventDefault();open()}else if((e.ctrlKey||e.metaKey)&&e.key==="Enter"&&!dialog.open&&$("workspace").contains(document.activeElement)){e.preventDefault();run()}});
+$("activity-catalogue").addEventListener("click",()=>{$("catalogue").scrollIntoView();$("catalogue-search").focus({preventScroll:true})});$("activity-help").addEventListener("click",()=>{$("install").scrollIntoView();$("install").querySelector(".primary").focus({preventScroll:true})});$("back-demo").addEventListener("click",()=>renderDemo(current));
+const cat=$("category"),catSearch=$("catalogue-search"),onlyNew=$("new-only"),pageSize=12;let page=0;
+[...new Set(D.entries.map(x=>x.category||"Other"))].sort().forEach(s=>{const opt=document.createElement("option");opt.value=s;opt.textContent=s;cat.append(opt)});
+function validRepo(s){return /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/i.test(s||"")}
+function link(label,href){const a=document.createElement("a");a.textContent=label;a.href=href;return a}
+function renderCatalogue(){const words=catSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ const filtered=D.entries.filter(x=>(!cat.value||(x.category||"Other")===cat.value)&&(!onlyNew.checked||x.addedIn===D.version)&&words.every(w=>[x.name,x.marketplaceId,x.repository,x.functionality,x.publisherCredit,x.category,x.declaredLicense].join(" ").toLowerCase().includes(w)));
+ const pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.min(page,pages-1);const start=page*pageSize;
+ $("catalogue-count").textContent=filtered.length+" of "+D.entries.length+" entries";$("page-info").textContent="Page "+(page+1)+" / "+pages;$("previous").disabled=page===0;$("next").disabled=page>=pages-1;
+ const root=$("catalogue-list");root.replaceChildren();if(!filtered.length){const p=document.createElement("p");p.className="catalogue-empty";p.textContent="No matching extensions. Try another search.";root.append(p)}
+ for(const x of filtered.slice(start,start+pageSize)){const row=document.createElement("article");row.className="catalogue-row";const info=document.createElement("div"),h=document.createElement("h3"),p=document.createElement("p"),id=document.createElement("span");h.textContent=x.name;p.textContent=x.functionality;id.className="cat-id";id.textContent=[x.marketplaceId||"Repository",x.category,x.addedIn===D.version?"New in "+D.version:""].filter(Boolean).join(" · ");info.append(h,p,id);const license=document.createElement("span");license.className="cat-license";license.textContent=x.declaredLicense||"Not reported";const links=document.createElement("div");links.className="cat-links";if(x.marketplaceId&&/^[a-z0-9_-]+\.[a-z0-9_-]+$/i.test(x.marketplaceId))links.append(link("Marketplace ↗","https://marketplace.visualstudio.com/items?itemName="+encodeURIComponent(x.marketplaceId)));if(validRepo(x.repository))links.append(link("Source ↗",x.repository));row.append(info,license,links);root.append(row)}
+}
+[catSearch,cat,onlyNew].forEach(el=>el.addEventListener(el===catSearch?"input":"change",()=>{page=0;renderCatalogue()}));$("previous").addEventListener("click",()=>{page--;renderCatalogue()});$("next").addEventListener("click",()=>{page++;renderCatalogue()});
+renderDemo("json");renderCatalogue();
+})();

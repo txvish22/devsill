@@ -2,11 +2,13 @@
 
 Devsill puts everyday developer tools in one searchable VS Code sidebar. Install the extension, open the Devsill Activity Bar icon, or run **Devsill: Search tools** from the Command Palette. Pin frequent actions and return to recently opened ones.
 
-## Install the preview
+## Install Devsill
 
-1. Download the Devsill VSIX. In VS Code 1.100 or later, open **Extensions**.
-2. Select **… → Install from VSIX…** and choose the downloaded file.
-3. Click **Devsill** in the Activity Bar. Search for **JSON**, **UUID**, **Git history**, or **HTTP client**.
+1. In VS Code 1.100 or later, install [Devsill from the Marketplace](https://marketplace.visualstudio.com/items?itemName=txvish.devsill) (extension ID `txvish.devsill`).
+2. Open **Devsill** in the Activity Bar or run **Devsill: Search tools** from the Command Palette.
+3. Search for **JSON**, **UUID**, **Git history**, or **HTTP client**.
+
+Try the [interactive project website](https://txvish22.github.io/devsill/). For a local preview, open `website/index.html` in a browser or serve the `website` directory using a static server.
 
 Core utilities run offline with VS Code’s included extension host. Git and execution commands need the corresponding local tool. SQLite requires a compatible desktop extension host. Language-aware actions use the providers available in your editor.
 
