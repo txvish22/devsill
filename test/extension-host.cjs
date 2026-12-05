@@ -17,6 +17,13 @@ exports.run = async () => {
   for (const item of ['editor.action.formatDocument','editor.action.formatSelection','editor.action.organizeImports','workbench.action.gotoSymbol','workbench.view.scm','workbench.view.testing.focus','workbench.view.debug']) assert.ok(commands.includes(item), 'Missing native command ' + item);
   const trusted = process.env.DEVSILL_EXPECT_RESTRICTED !== '1';
   assert.equal(vscode.workspace.isTrusted, trusted);
+  if (!trusted) {
+    const fixture = vscode.workspace.workspaceFolders[0].uri;
+    const file = await vscode.workspace.openTextDocument(vscode.Uri.joinPath(fixture, 'sample.js'));
+    await vscode.window.showTextDocument(file);
+    await vscode.commands.executeCommand('devsill.run');
+    assert.equal(vscode.window.activeTextEditor.document, file);
+  }
   console.log('host check: workspaceTrusted=' + vscode.workspace.isTrusted + ', expectedRestricted=' + !trusted);
   console.log('host measurements: activation ' + activationMs.toFixed(2) + ' ms; activation request ' + wall.toFixed(2) + ' ms; RSS delta ' + ((process.memoryUsage().rss - memoryBefore) / 1048576).toFixed(2) + ' MiB');
   const markdown = await vscode.workspace.openTextDocument({ language: 'markdown', content: '# Devsill smoke test\n' });
