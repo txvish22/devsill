@@ -32,6 +32,26 @@ try{
  mobile.on('pageerror',e=>errors.push(String(e)));
  await mobile.goto(base);assert.equal(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await mobile.locator('#open-palette').click();await mobile.locator('#palette-query').fill('format json');await mobile.locator('#palette-query').press('Enter');await mobile.locator('#run-demo').click();assert.match(await mobile.locator('#result').inputValue(),/"offline": true/);await mobile.screenshot({path:'website-test-output/mobile.png',fullPage:true});
+
+ const transition=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
+ transition.on('pageerror',e=>errors.push(String(e)));
+ const origin=new URL(base).origin, target=origin+'/devsill/', fixture=origin+'/__devsill_transition_fixture';
+ if(new URL(base).pathname==='/'){
+   await transition.route(target+'**',async route=>{const u=new URL(route.request().url());u.pathname=u.pathname.replace(/^\/devsill\//,'/');const response=await route.fetch({url:u.href});await route.fulfill({response})});
+ }
+ await transition.route(fixture,route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><a id="enter" href="'+target+'">Devsill</a><div id="curtain" style="position:fixed;inset:0" hidden></div><script src="'+base+'devsill-transition.js"></script><script>document.querySelector("#enter").onclick=e=>{e.preventDefault();const a=e.currentTarget;ContinuityCinema.outgoing(document.querySelector("#curtain"),a,"devsill",()=>location.assign(a.href))}</script></body></html>'}));
+ await transition.goto(fixture);
+ await transition.locator('#enter').click();
+ await transition.locator('#curtain canvas').waitFor({state:'visible'});
+ await transition.waitForURL(target);
+ await transition.locator('.cinema-canvas').waitFor({state:'visible',timeout:5000});
+ assert.equal(await transition.evaluate(()=>sessionStorage.getItem('txvish-cinema-continuity')),null);
+ await transition.locator('.cinema-canvas').waitFor({state:'detached',timeout:5000});
+ assert.equal(await transition.evaluate(()=>document.documentElement.classList.contains('cinema-pending')),false);
+ await transition.locator('#run-demo').click();
+ assert.match(await transition.locator('#result').inputValue(),/"offline": true/);
+ console.log('PASS: animated outgoing workspace, same-origin navigation, arrival overlay removal, usable destination.');
+ await transition.close();
  assert.deepEqual(errors,[]);assert.equal(requests.filter(u=>!u.startsWith(base)).length,0);
  console.log('PASS: desktop and mobile layout, 45 commands, 315 catalogue entries, three browser tools, keyboard, install URLs, and no external demo requests.');
 }finally{await browser.close()}
