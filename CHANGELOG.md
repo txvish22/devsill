@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Expanded the offline catalogue with validated GitHub repositories and Visual Studio Marketplace listings.
+- Added a Command Palette search for the latest catalogue additions, publisher credits in search results and a copy-extension-ID action.
+
 ## 0.3.0
 
 - Added a launcher for ten optional Git, CSV, Markdown, spelling, color, diagram, hex editing and task-tree commands from installed extensions.

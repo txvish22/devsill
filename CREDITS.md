@@ -34,3 +34,7 @@ Devsill launches these features through the command declarations of the installe
 | [Hex Editor](https://github.com/microsoft/vscode-hexeditor) | Microsoft and contributors | Open a binary file in a hex editor |
 | [Edit csv](https://github.com/janisdd/vscode-edit-csv) | janisdd and contributors | Open the active CSV in a spreadsheet editor |
 | [Todo Tree](https://github.com/Gruntfuggly/todo-tree) | Gruntfuggly and contributors | Refresh the task tree |
+
+## GitHub catalogue expansion
+
+Each new listing credits its upstream publisher and contributors and links back to the source repository. The [0.4 catalogue and credits](https://github.com/txvish22/devsill/blob/main/docs/github-extensions-0.4.json) records the publisher, repository, registry listings and declared license when supplied. Open VSX and the Visual Studio Marketplace provided public extension metadata.

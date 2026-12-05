@@ -1,6 +1,6 @@
 {
   "name": "devsill",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Searchable offline utilities, editor tools, local workspace inspection, Git, HTTP, and more in one VS Code extension.",
   "main": "./dist/extension.js",
   "scripts": {
@@ -298,6 +298,11 @@
       {
         "command": "devsill.companions",
         "title": "Launch optional extension features",
+        "category": "Devsill"
+      },
+      {
+        "command": "devsill.newExtensions",
+        "title": "Browse newly added GitHub extensions",
         "category": "Devsill"
       }
     ],

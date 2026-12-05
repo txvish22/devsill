@@ -29,6 +29,8 @@ Use **Devsill: Find extensions for this workspace** for optional recommendations
 
 Use **Devsill: Launch optional extension features** to access ten companion actions, including the Git Graph viewer, Rainbow CSV linting, Draw.io diagrams, and the Microsoft Hex Editor. Each action uses its corresponding extension and requires a trusted workspace.
 
+Use **Devsill: Browse newly added GitHub extensions** to explore the additions to this release. Search by name, publisher, feature or category, then choose **Find in VS Code Extensions** to review and install a companion. Each addition has a source link and publisher credit.
+
 The static HTML preview renders structure using browser default styles. The SQLite panel uses generated read-only queries and opens JSON output in the editor. Redaction is pattern-based. Review results before sharing.
 
 Source and documentation are available at the [GitHub repository](https://github.com/txvish22/devsill). See the [feature matrix](https://github.com/txvish22/devsill/blob/main/docs/features.md) for scope and caveats.

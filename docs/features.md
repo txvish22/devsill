@@ -1,6 +1,6 @@
 # Feature matrix
 
-| Area | Implemented in 0.3.0 | Remaining |
+| Area | Implemented in 0.4.0 | Remaining |
 | --- | --- | --- |
 | Foundation | Activity Bar sidebar, category and keyword search, favorites, recents, centralized routes, on-demand module loading, local timing logs and bounded workers | Per-tool activation policies, full performance telemetry substitute, broader configuration |
 | Offline workbench | JSON format, minify, validation and pointer index; package.json dependency list; YAML and TOML; XML; CSV conversions; URL/Base64/HTML; UUID/password; SHA-256/512; Unicode/hex/binary/base conversion; timestamp; JWT decode; regex match and replace preview; text stats, text compare, line endings, lorem, CSS colors and gradient and Markdown tables | Interactive JSON tree, SQL formatting, richer replace preview and unit conversion |
@@ -16,7 +16,7 @@
 | Documentation | README starter, Markdown ATX heading TOC, Markdown preview, table generation | Diagrams, link checks, API docs, changelog generation and PDF |
 | DevOps | Discover selected CI, Docker and Terraform files | Cloud connectors, workflow status and dedicated validators |
 | AI | Offline prompt variable expansion, optional local masking | Model providers, token estimation, context packaging and template storage |
-| Discovery | Offline catalogue, project signals, hide/restore recommendations, installed-extension lookup, direct links, in-editor listing, ten optional command integrations and upstream credit lookup | Live registries, overlap analysis and more first-class extension integrations |
+| Discovery | Offline catalogue, project signals, hide/restore recommendations, installed-extension lookup, direct links, in-editor listings, a release-specific GitHub catalogue, extension ID copy, ten optional command integrations and publisher credits | Live registries, overlap analysis and more first-class extension integrations |
 | Creative | Untitled scratchpad and limited focus via native editor behavior | Theme customization, timers, icon preview and session stats |
 | Release | Repository, local installation package and deployment/publishing workflows | Marketplace approval and per-repository trusted publishing configuration, cross-platform interactive validation, portfolio changes |
 

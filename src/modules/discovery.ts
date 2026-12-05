@@ -1,7 +1,18 @@
 import * as vscode from 'vscode';
 import { readFile } from 'node:fs/promises';
 
-type Entry = { category?: string; name: string; marketplaceId: string | null; repository: string; declaredLicense: string | null; functionality: string };
+type Entry = {
+  name: string;
+  marketplaceId: string | null;
+  repository: string;
+  functionality: string;
+  declaredLicense: string | null;
+  category?: string;
+  publisherCredit?: string;
+  addedIn?: string;
+};
+type DiscoveryMode = 'all' | 'recommendations' | 'new';
+
 const hints: Record<string, { probe: string; why: string }> = {
   'esbenp.prettier-vscode': { probe: '**/{.prettierrc*,prettier.config.*}', why: 'A Prettier configuration was found.' },
   'dbaeumer.vscode-eslint': { probe: '**/{.eslintrc*,eslint.config.*}', why: 'An ESLint configuration was found.' },
@@ -35,13 +46,13 @@ const hints: Record<string, { probe: string; why: string }> = {
   'mechatroner.rainbow-csv': { probe: '**/*.{csv,tsv}', why: 'The workspace contains CSV or TSV files.' },
   'davidanson.vscode-markdownlint': { probe: '**/*.md', why: 'Markdown documents were found.' },
 };
-export async function discover(context: vscode.ExtensionContext, matchingOnly = false) {
+export async function discover(context: vscode.ExtensionContext, mode: DiscoveryMode = 'all') {
   const results = await vscode.window.withProgress({ title: 'Devsill · Matching extensions', location: vscode.ProgressLocation.Notification, cancellable: true },
     async (_progress, token) => {
       const entries = JSON.parse(await readFile(context.asAbsolutePath('media/extensions.json'), 'utf8')) as Entry[];
       const matches = new Set<string>();
       const knownIds = new Set(entries.flatMap(entry => entry.marketplaceId ? [entry.marketplaceId.toLowerCase()] : []));
-      const probes = Object.entries(hints).filter(([id]) => knownIds.has(id));
+      const probes = mode === 'new' ? [] : Object.entries(hints).filter(([id]) => knownIds.has(id));
       for (let i = 0; i < probes.length && !token.isCancellationRequested; i += 5) {
         await Promise.all(probes.slice(i, i + 5).map(async ([id, hint]) => {
           if ((await vscode.workspace.findFiles(hint.probe, '**/{node_modules,.git,.venv,dist,build}/**', 1, token)).length) matches.add(id);
@@ -51,29 +62,33 @@ export async function discover(context: vscode.ExtensionContext, matchingOnly = 
     });
   if (!results) return;
   const hidden = context.workspaceState.get<string[]>('dismissedRecommendations', []);
-  const picks = results.entries.map(entry => {
+  const entries = mode === 'new'
+    ? results.entries.filter(entry => entry.addedIn === context.extension.packageJSON.version)
+    : results.entries;
+  const picks = entries.map(entry => {
     const id = entry.marketplaceId?.toLowerCase() ?? '';
     const recommendation = results.matches.has(id) && !hidden.includes(id);
     const installed = entry.marketplaceId ? !!vscode.extensions.getExtension(entry.marketplaceId) : false;
     return {
       label: entry.name,
       description: (installed ? 'Installed · ' : '') + (recommendation ? 'Recommended · ' : '') + (entry.marketplaceId ?? 'Repository'),
-      detail: (recommendation ? hints[id].why + ' ' : '') + entry.functionality.slice(0, 150) + (entry.category ? ' · ' + entry.category : '') + (entry.declaredLicense ? ' · Declared license: ' + entry.declaredLicense : ''),
+      detail: (recommendation ? hints[id].why + ' ' : '') + entry.functionality.slice(0, 150) + (entry.category ? ' · ' + entry.category : '') + (entry.publisherCredit ? ' · By ' + entry.publisherCredit : '') + (entry.declaredLicense ? ' · Declared license: ' + entry.declaredLicense : ''),
       entry, id, recommendation,
     };
   }).sort((a,b) => Number(b.recommendation) - Number(a.recommendation) || a.label.localeCompare(b.label));
-  const visible = matchingOnly ? picks.filter(pick => pick.recommendation) : picks;
+  const visible = mode === 'recommendations' ? picks.filter(pick => pick.recommendation) : picks;
   if (!visible.length) {
-    const choice = await vscode.window.showInformationMessage('No extension recommendations matched the current workspace.', 'Browse extension catalogue');
+    const message = mode === 'new' ? 'No new catalogue entries are marked for this release.' : 'No extension recommendations matched the current workspace.';
+    const choice = await vscode.window.showInformationMessage(message, 'Browse extension catalogue');
     if (choice) await discover(context);
     return;
   }
-  const selected = await vscode.window.showQuickPick(visible, { matchOnDescription: true, matchOnDetail: true, placeHolder: 'Search by extension, feature or publisher' });
+  const selected = await vscode.window.showQuickPick(visible, { matchOnDescription: true, matchOnDetail: true, placeHolder: mode === 'new' ? 'Search ' + visible.length + ' newly added extensions' : 'Search by extension, feature or publisher' });
   if (!selected) return;
   const marketplace = selected.entry.marketplaceId;
   const decisions = ['Open repository'];
   const validId = marketplace && /^[a-z0-9_-]+\.[a-z0-9_-]+$/i.test(marketplace) ? marketplace : undefined;
-  if (validId) decisions.unshift('Find in VS Code Extensions', 'Open Marketplace listing');
+  if (validId) decisions.unshift('Find in VS Code Extensions', 'Open Marketplace listing', 'Copy extension ID');
   if (selected.recommendation) decisions.push('Hide this recommendation');
   if (hidden.includes(selected.id)) decisions.push('Restore this recommendation');
   const chosen = await vscode.window.showQuickPick(decisions, { placeHolder: selected.label });
@@ -81,6 +96,10 @@ export async function discover(context: vscode.ExtensionContext, matchingOnly = 
     await vscode.env.openExternal(vscode.Uri.parse(selected.entry.repository));
   }
   if (chosen === 'Find in VS Code Extensions' && validId) await vscode.commands.executeCommand('workbench.extensions.search', '@id:' + validId);
+  if (chosen === 'Copy extension ID' && validId) {
+    await vscode.env.clipboard.writeText(validId);
+    vscode.window.setStatusBarMessage('Copied ' + validId, 2500);
+  }
   if (chosen === 'Open Marketplace listing' && validId) await vscode.env.openExternal(vscode.Uri.parse('https://marketplace.visualstudio.com/items?itemName=' + encodeURIComponent(validId)));
   if (chosen === 'Hide this recommendation' || chosen === 'Restore this recommendation') {
     const current = context.workspaceState.get<string[]>('dismissedRecommendations', []);

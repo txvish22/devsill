@@ -37,6 +37,7 @@ export const actions = [
   { id: 'infra', label: 'Discover CI and infrastructure files', category: 'DevOps', keywords: 'github actions docker kubernetes terraform compose ansible pipeline yaml' },
   { id: 'prompt', label: 'Render a prompt template locally', category: 'AI', keywords: 'prompt tokens context variables offline' },
   { id: 'extensions', label: 'Browse recommended extensions', category: 'Extensions', keywords: 'discover search installed integrations licenses marketplace' },
+  { id: 'newExtensions', label: 'Browse newly added GitHub extensions', category: 'Extensions', keywords: 'fresh new release catalogue discovery github extensions marketplace' },
   { id: 'recommendations', label: 'Find extensions for this workspace', category: 'Extensions', keywords: 'recommendations integrations install companion languages' },
   { id: 'credits', label: 'Show upstream extension credits', category: 'Extensions', keywords: 'credits attribution licences upstream inspirations authors' },
   { id: 'companions', label: 'Launch optional extension features', category: 'Extensions', keywords: 'companion git graph gitlens rainbow csv lint spell checker markdown toc drawio diagram peacock hex editor todo tree' },
