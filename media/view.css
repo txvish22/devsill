@@ -1,7 +1,7 @@
 :root{color-scheme:light dark;--line:var(--vscode-panel-border);--muted:var(--vscode-descriptionForeground)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--vscode-editor-background);color:var(--vscode-foreground);font-family:var(--vscode-font-family);font-size:var(--vscode-font-size)}
-body[data-view=dashboard]{background:var(--vscode-sideBar-background);color:var(--vscode-sideBar-foreground)}
+body[data-view=dashboard]{background:var(--vscode-sideBar-background,var(--vscode-editor-background));color:var(--vscode-sideBar-foreground,var(--vscode-foreground))}
 main{max-width:1080px;margin:0 auto;padding:24px}
 .sidebar{padding:10px 10px 20px}
 h1{font-size:24px;font-weight:600;margin:0 0 15px}

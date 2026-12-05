@@ -33,11 +33,15 @@ function launch(executable, args, expectedRestricted) {
     for (const restricted of [false, true]) {
       const profile = join(path, restricted ? 'restricted' : 'trusted');
       const args = [...launchArgs, '--user-data-dir', profile];
-      if (restricted) {
-        const userDir = join(profile, 'User');
-        await mkdir(userDir, { recursive: true });
-        await writeFile(join(userDir, 'settings.json'), JSON.stringify({ 'security.workspace.trust.startupPrompt': 'never' }));
-      } else args.push('--disable-workspace-trust');
+      const userDir = join(profile, 'User');
+      await mkdir(userDir, { recursive: true });
+      await writeFile(join(userDir, 'settings.json'), JSON.stringify({
+        'security.workspace.trust.startupPrompt': 'never',
+        'workbench.startupEditor': 'none',
+        'workbench.colorTheme': 'Dark Modern',
+        'git.openRepositoryInParentFolders': 'never',
+      }));
+      if (!restricted) args.push('--disable-workspace-trust');
       await launch(executable, args, restricted);
     }
   } finally { await rm(path, { force: true, recursive: true, maxRetries: 5 }); }

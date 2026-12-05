@@ -46,6 +46,9 @@ exports.run = async () => {
   assert.ok(vscode.window.tabGroups.all.some(group => group.tabs.some(tab => tab.label.includes('Workbench'))));
   await vscode.commands.executeCommand('workbench.view.extension.devsill');
   if (process.env.DEVSILL_CAPTURE && trusted) {
+    await vscode.commands.executeCommand('workbench.action.editorLayoutSingle');
+    await vscode.commands.executeCommand('workbench.action.closeAuxiliaryBar');
+    await vscode.commands.executeCommand('workbench.view.extension.devsill');
     await new Promise(resolve => setTimeout(resolve, 950));
     const capturePath = join(process.env.DEVSILL_CAPTURE, 'devsill-workbench.png');
     const capture = 'from PIL import ImageGrab; import os,sys; ImageGrab.grab(xdisplay=os.environ["DISPLAY"]).save(sys.argv[1])';
